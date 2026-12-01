@@ -76,7 +76,9 @@ import java.util.List;
 import java.util.Locale;
 
 import io.cordova.myapp00d753.R;
+import io.cordova.myapp00d753.activity.ClaimReportActivity;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.LoginActivity;
 import io.cordova.myapp00d753.module.AttendanceService;
 import io.cordova.myapp00d753.module.SpineerItemModel;
 import io.cordova.myapp00d753.utility.AppData;
@@ -119,7 +121,7 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
     String emp;
     String a1;
     String security;
-    private static final String SERVER_PATH = AppData.url;
+    //private static final String SERVER_PATH = AppData.url;
     private AttendanceService uploadService;
     ProgressDialog progressDialog;
     File file, compressedImageFile;
@@ -205,12 +207,12 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
         OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
 
         // Change base URL to your upload server URL.
-        uploadService = (AttendanceService) new Retrofit.Builder()
+        /*uploadService = (AttendanceService) new Retrofit.Builder()
                 .baseUrl(SERVER_PATH)
                 .client(client)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
-                .create(AttendanceService.class);
+                .create(AttendanceService.class);*/
 
         progressDialog = new ProgressDialog(this);
         progressDialog.setMessage("Uploading...");
@@ -227,6 +229,7 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
         llCamera = (LinearLayout) findViewById(R.id.llCamera);
 
         llLocation = (LinearLayout) findViewById(R.id.llLocation);
+        Log.e(TAG, "initialize: "+pref.getAttdImg());
         if (pref.getAttdImg().equals("P")) {
             llCamera.setVisibility(View.VISIBLE);
         } else {
@@ -246,8 +249,8 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
 
         final Handler handler = new Handler();
 
-        tvEmpName = (TextView) findViewById(R.id.tvEmpName);
-        tvEmpName.setText("You are here:");
+        //tvEmpName = (TextView) findViewById(R.id.tvEmpName);
+        //tvEmpName.setText("You are here:");
 
         gps = new GPSTracker(AttenDanceManageWithShiftActivity.this);
         if (gps.canGetLocation()) {
@@ -531,6 +534,7 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
     @Override
     public void onRequestPermissionsResult(int requestCode,
                                            String permissions[], int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         switch (requestCode) {
 
             // other 'case' lines to check for other
@@ -678,7 +682,8 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
     private void attendance() {
         btnSubmit.setVisibility(View.GONE);
         llL.setVisibility(View.VISIBLE);
-        AndroidNetworking.upload(AppData.url + "post_attedanceRoster/PostFormData")
+        //AndroidNetworking.upload(AppData.url + "post_attedanceRoster/PostFormData")
+        AndroidNetworking.upload(AppData.newv2url + "post_attedanceRoster/PostFormData")
                 .addMultipartFile("File", compressedImageFile)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
@@ -687,6 +692,7 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
                 .addMultipartParameter("Shiftid", shiftID)
                 .addMultipartParameter("Companyid", pref.getEmpClintId())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -707,7 +713,6 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
                         responseText=job.optString("responseText");
                         boolean responseStatus = job.optBoolean("responseStatus");
                         if (responseStatus) {
-
                             successAlert();
                         }else {
                             Toast.makeText(AttenDanceManageWithShiftActivity.this,responseText,Toast.LENGTH_LONG).show();
@@ -726,7 +731,14 @@ public class AttenDanceManageWithShiftActivity extends AppCompatActivity impleme
                         // handle error
                         btnSubmit.setVisibility(View.VISIBLE);
                         llL.setVisibility(View.GONE);
-                        Toast.makeText(AttenDanceManageWithShiftActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(AttenDanceManageWithShiftActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(AttenDanceManageWithShiftActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(AttenDanceManageWithShiftActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
 
                     }
                 });
