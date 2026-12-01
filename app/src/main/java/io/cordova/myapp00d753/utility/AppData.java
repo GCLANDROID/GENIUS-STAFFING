@@ -2,10 +2,10 @@ package io.cordova.myapp00d753.utility;
 
 public class AppData {
     public static final String COMPANY_NAME = "Genius Consultants Limited";
-    public static String url="https://gsppi.geniusconsultant.com/GeniusiOSApi/api/";
+   public static String url="https://gsppi.geniusconsultant.com/GeniusiOSApi/api/";
     public static String localurl="http://171.16.2.105/GSPPI_API_V2/api/";
-    public static String newv2url="https://gsppi.geniusconsultant.com/GSPPI_API_V2/api/";
-
+    //public static String newv2url="https://gsppi.geniusconsultant.com/GSPPI_API_V2/api/";
+    public static String newv2url="https://gsppi.geniushrtech.com/GSPPI_API_V2/api/";
     //public static String newv2url="http://171.16.2.105/GSPPI_API_V2/api/";
 
     //http://gsppi.geniusconsultant.com/
@@ -24,6 +24,7 @@ public class AppData {
     public static String GET_EMPLOYEE_DISBURSED_PAYOUT = newv2url+"Payroll/GetEmpDisbursedPayout";
     public static String GET_COMMON_DROP_DOWN_FILL = newv2url+"Sales/GetCommonDropDownFill";
     public static String SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT = newv2url+"Reimbursement/SaveReimbursementClaimByComponent";
+    //public static String SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT = newv2url+"post_reimbursementClaimByComponent/PostFormData";
     public static String GET_REIMBURSEMENT_CLAIM = newv2url+"Reimbursement/GetReimbursementClaim";
     public static String SAVE_REIMBURSEMENT_CLAIM_METSO = newv2url+"Reimbursement/SaveReimbursementClaim_METSO";
     public static String GET_REIMBURSEMENT_CLAIM_COMPONENT_RECKITT = newv2url+"Reimbursement/GetReimbursementComponent_Reckitt";
@@ -98,9 +99,11 @@ public class AppData {
     public static String IMAGE_PATH_URL = "https://gsppi.geniusconsultant.com/FSS/DigitalDocument/";
     public static String Open_Leave_Balance_Details = newv2url+"Leave/OpenLeaveBalanceDetails";
     public static String Metso_Change_Employee_PMS_Approver = newv2url+"Metso/ChangeEmpPMSApprover";
-    public static String NEED_TO_ACT ="https://gsppi.geniusconsultant.com/GENESS/api/needtoact";
+    //public static String NEED_TO_ACT ="https://gsppi.geniusconsultant.com/GENESS/api/needtoact";
+    public static String NEED_TO_ACT ="https://gsppi.geniushrtech.com/GSPPI_API_V2/needtoact";
     public static String LEAVE_BALANCE_VIEW_FLAG = "0";
-    public static String MAINTAINCEBREAK ="https://gsppi.geniusconsultant.com/GenESS/api/CheckMaintenanceBreak";
+    //public static String MAINTAINCEBREAK ="https://gsppi.geniusconsultant.com/GenESS/api/CheckMaintenanceBreak";
+    public static String MAINTAINCEBREAK ="https://gsppi.geniushrtech.com/GSPPI_API_V2/CheckMaintenanceBreak";
 
     public static String LAMS_GetSubServiceMenu =newv2url+"LAMS/GetSubServiceMenu";
     //public static String LAMS_SaveAttendance ="http://171.16.1.33/GSPPI_API_V2/api/Attendance/LAMS_SaveAttendance";
@@ -125,4 +128,5 @@ public class AppData {
     public static String POST_MURUGUPAA_ATTENDANCE = newv2url+"Attendance/LAMS_AttendancePunchPost";
     public static String Metso_Attendance_Data = newv2url+"Leave/Get_MetsoAttendanceData";
     public static String AadhaarValidationChecking = newv2url+"KYC/AadharValidationChecking";
+    public static String Reimbursement_Save_FMS = newv2url+"post_reimbursementClaimFMS_SEC/PostFormData";
 }

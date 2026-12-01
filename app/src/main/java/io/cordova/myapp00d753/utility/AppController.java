@@ -11,8 +11,13 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.ImageLoader;
 import com.android.volley.toolbox.Volley;
+import com.androidnetworking.AndroidNetworking;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
+
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.OkHttpClient;
 
 public class AppController extends MultiDexApplication {
     public static final String TAG = AppController.class
@@ -23,11 +28,21 @@ public class AppController extends MultiDexApplication {
 
     private static AppController mInstance;
 
+    OkHttpClient okHttpClient = new OkHttpClient.Builder()
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .build();
+
     @Override
     public void onCreate() {
         super.onCreate();
         MultiDex.install(this);
         mInstance = this;
+
+        AndroidNetworking.initialize(
+                getApplicationContext(),
+                UnsafeOkHttpClient.getUnsafeOkHttpClient());
 
         // Initialize Firebase
         FirebaseApp.initializeApp(this);
@@ -53,7 +68,7 @@ public class AppController extends MultiDexApplication {
 
     public RequestQueue getRequestQueue() {
         if (mRequestQueue == null) {
-            mRequestQueue = Volley.newRequestQueue(getApplicationContext());
+            mRequestQueue = Volley.newRequestQueue(getApplicationContext(),Util.getHurlStack());
         }
 
         return mRequestQueue;
