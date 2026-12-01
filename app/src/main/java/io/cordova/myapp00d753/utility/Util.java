@@ -13,6 +13,8 @@ import android.util.Base64;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 
+import com.android.volley.toolbox.HurlStack;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -23,6 +25,8 @@ import java.util.Date;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+
+import okhttp3.OkHttpClient;
 
 public class Util implements ActivityCompat.OnRequestPermissionsResultCallback {
     private static NetworkInfo networkInfo;
@@ -126,4 +130,11 @@ public class Util implements ActivityCompat.OnRequestPermissionsResultCallback {
             return null;
         }
     }
+
+    public static HurlStack getHurlStack(){
+        OkHttpClient okHttpClient = UnsafeOkHttpClient.getUnsafeOkHttpClient();
+        HurlStack hurlStack = new HurlStack(null, okHttpClient.sslSocketFactory());
+        return hurlStack;
+    }
+
 }
