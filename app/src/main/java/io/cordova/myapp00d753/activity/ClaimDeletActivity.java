@@ -23,6 +23,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -38,6 +39,8 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.adapter.ClaimDeleteAdapter;
@@ -76,7 +79,7 @@ public class ClaimDeletActivity extends AppCompatActivity {
                 WindowManager.LayoutParams.FLAG_SECURE);
         initialize();
         //TODO: new api
-        /*JSONObject obj = new JSONObject();
+        JSONObject obj = new JSONObject();
         try {
             obj.put("AEMEmployeeID", pref.getEmpId());
             obj.put("Year", year);
@@ -85,8 +88,8 @@ public class ClaimDeletActivity extends AppCompatActivity {
             getItemList(obj);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
-        getItemList();
+        }
+        //getItemList();
         setAdapter();
         onClick();
     }
@@ -141,6 +144,10 @@ public class ClaimDeletActivity extends AppCompatActivity {
     }
 
     private void getItemList(JSONObject jsonObject) {
+        llLoder.setVisibility(View.VISIBLE);
+        llMain.setVisibility(View.GONE);
+        llNodata.setVisibility(View.GONE);
+        llAgain.setVisibility(View.GONE);
         AndroidNetworking.post(AppData.GET_REIMBURSEMENT_CLAIM)
                 .addJSONObjectBody(jsonObject)
                 .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
@@ -190,15 +197,22 @@ public class ClaimDeletActivity extends AppCompatActivity {
                     @Override
                     public void onError(ANError anError) {
                         Log.e(TAG, "REIMBURSEMENT_LIST_error: "+anError.getErrorBody());
-                        llLoder.setVisibility(View.GONE);
-                        llMain.setVisibility(View.GONE);
-                        llNodata.setVisibility(View.GONE);
-                        llAgain.setVisibility(View.VISIBLE);
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(ClaimDeletActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(ClaimDeletActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            llLoder.setVisibility(View.GONE);
+                            llMain.setVisibility(View.GONE);
+                            llNodata.setVisibility(View.GONE);
+                            llAgain.setVisibility(View.VISIBLE);
+                        }
                     }
                 });
     }
 
-    private void getItemList() {
+    /*private void getItemList() {
         llLoder.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
         llNodata.setVisibility(View.GONE);
@@ -275,7 +289,7 @@ public class ClaimDeletActivity extends AppCompatActivity {
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
     private void setAdapter() {
          delAdapter = new ClaimDeleteAdapter(itemList, ClaimDeletActivity.this);
@@ -600,7 +614,7 @@ public class ClaimDeletActivity extends AppCompatActivity {
         if (itemList.get(position).isSelected() == true) {
             item.add(itemList.get(position).getClaimId());
         } else {
-            item.remove(position);
+            item.remove(itemList.get(position).getClaimId());
         }
         Log.d("arpan", item.toString());
         String i = item.toString();
@@ -616,7 +630,8 @@ public class ClaimDeletActivity extends AppCompatActivity {
         progressBar.setMessage("Loading...");
         progressBar.show();
 
-        String surl = AppData.url+"post_EmployeeReimbursementClaimdelete?AEMEmployeeID="+pref.getEmpId()+"&CliamId="+empId+"&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"post_EmployeeReimbursementClaimdelete?AEMEmployeeID="+pref.getEmpId()+"&CliamId="+empId+"&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"post_EmployeeReimbursementClaimdelete/get?AEMEmployeeID="+pref.getEmpId()+"&CliamId="+empId+"&SecurityCode="+pref.getSecurityCode();
         Log.d("inpuctclaimdel", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -649,9 +664,19 @@ public class ClaimDeletActivity extends AppCompatActivity {
             public void onErrorResponse(VolleyError error) {
                 progressBar.dismiss();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(ClaimDeletActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
