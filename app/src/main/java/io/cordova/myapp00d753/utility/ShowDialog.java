@@ -67,6 +67,7 @@ public class ShowDialog {
         dialog.setContentView(R.layout.alert_dialog_layout);
         dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialog.setCancelable(false);
         TextView tvError = (TextView) dialog.findViewById(R.id.tvError);
         tvError.setText(text);
         Button btnOk = (Button) dialog.findViewById(R.id.btnOk);
@@ -85,13 +86,14 @@ public class ShowDialog {
 
 
     public static void onDismiss(){
-        if (successaAlertDialog != null  || successaAlertDialog.isShowing()){
-            successaAlertDialog.dismiss();
+        if (successaAlertDialog != null){
+            if (successaAlertDialog.isShowing()){
+                successaAlertDialog.dismiss();
+            }
         }
     }
 
     public interface ResultListener{
         void onSuccess();
     }
-
 }
