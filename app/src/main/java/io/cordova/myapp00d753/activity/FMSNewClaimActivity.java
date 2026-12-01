@@ -91,6 +91,7 @@ import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.FindDocumentInformation;
 import io.cordova.myapp00d753.utility.Pref;
 import io.cordova.myapp00d753.utility.RealPathUtil;
+import io.cordova.myapp00d753.utility.ShowDialog;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
@@ -148,8 +149,8 @@ public class FMSNewClaimActivity extends AppCompatActivity {
     private static final int STORAGE_PERMISSION_CODE = 123;
     private Uri filePath;
     Button btnSubmit;
-    public static final String UPLOAD_URL = AppData.url+"post_reimbursementClaimFMS_SEC";
-    int pdfflag;
+    //public static final String UPLOAD_URL = AppData.url+"post_reimbursementClaimFMS_SEC";
+    int pdfflag=0;
     LinearLayout llCameraD,llCamera;
     AlertDialog alerDialog3;
     ImageView imgMultiPle;
@@ -162,12 +163,13 @@ public class FMSNewClaimActivity extends AppCompatActivity {
     private static final int REQUEST_GALLERY_CODE_TWO = 500;
     private Uri uri;
 
-    String galleryflagone,galleryflagtwo;
+    String galleryflagone="",galleryflagtwo="";
     TextView txtSupervisor,txtBrowseFile,tvOnlyPdfImage,txtCamaraPicture,txtOnlyImage;
     Dialog searchWbsCodeDialog;
     ArrayList<SpineerItemModel> supervisorList = new ArrayList<>();
     String SupervisorID="";
     private static final int REQUEST_SELECT_PDF = 600;
+    LinearLayout llCamera1,llCamera2,llCamera3,llCamera4,llCamera5,llMultipleImage;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -176,7 +178,18 @@ public class FMSNewClaimActivity extends AppCompatActivity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE);
         initialize();
-        setHideItem();
+        JSONObject obj1=new JSONObject();
+        try {
+            obj1.put("DDL_Type", "16");
+            obj1.put("ID1",pref.getEmpConId());
+            obj1.put("ID2",pref.getEmpClintId());
+            obj1.put("ID3","0");
+            obj1.put("SecurityCode",pref.getSecurityCode());
+            setHideItem(obj1);
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        //setHideItem();
         onClick();
     }
 
@@ -287,7 +300,13 @@ public class FMSNewClaimActivity extends AppCompatActivity {
         imgGalleryOne=(ImageView) findViewById(R.id.imgGalleryOne);
         imgGalleryTwo=(ImageView) findViewById(R.id.imgGalleryTwo);
         txtSupervisor=(TextView) findViewById(R.id.txtSupervisor);
-        txtSupervisor.setVisibility(View.VISIBLE);
+        llCamera1=(LinearLayout) findViewById(R.id.llCamera1);
+        llCamera2=(LinearLayout) findViewById(R.id.llCamera2);
+        llCamera3=(LinearLayout) findViewById(R.id.llCamera3);
+        llCamera4=(LinearLayout) findViewById(R.id.llCamera4);
+        llCamera5=(LinearLayout) findViewById(R.id.llCamera5);
+        llMultipleImage=(LinearLayout) findViewById(R.id.llMultipleImage);
+        //txtSupervisor.setVisibility(View.VISIBLE);
 
 
     }
@@ -337,7 +356,8 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
             }
         });
-        imgCamera1.setOnClickListener(new View.OnClickListener() {
+        //imgCamera1.setOnClickListener(new View.OnClickListener() {
+        llCamera1.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 cameraIntent();
@@ -406,19 +426,22 @@ public class FMSNewClaimActivity extends AppCompatActivity {
             }
         });
 
-        imgCamera2.setOnClickListener(new View.OnClickListener() {
+        //imgCamera2.setOnClickListener(new View.OnClickListener() {
+        llCamera2.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 cameraIntent1();
             }
         });
-        imgCamera3.setOnClickListener(new View.OnClickListener() {
+        //imgCamera3.setOnClickListener(new View.OnClickListener() {
+        llCamera3.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 cameraIntent2();
             }
         });
-        imgCamera4.setOnClickListener(new View.OnClickListener() {
+        //imgCamera4.setOnClickListener(new View.OnClickListener() {
+        llCamera4.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 cameraIntent3();
@@ -430,7 +453,8 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
             }
         });
-        imgCamera5.setOnClickListener(new View.OnClickListener() {
+        //imgCamera5.setOnClickListener(new View.OnClickListener() {
+        llCamera5.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 cameraIntent4();
@@ -476,7 +500,8 @@ public class FMSNewClaimActivity extends AppCompatActivity {
         txtOnlyImage.setOnClickListener(listenerCamera);
         txtCamaraPicture.setOnClickListener(listenerCamera);
 
-        imgMultiPle.setOnClickListener(new View.OnClickListener() {
+        //imgMultiPle.setOnClickListener(new View.OnClickListener() {
+        llMultipleImage.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 LongImageCameraActivity.launch(FMSNewClaimActivity.this);
@@ -489,11 +514,12 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                 if (componentId != "") {
                     if (etDescription.getText().toString().length() > 0) {
                         if (etAmount.getText().toString().length() > 0) {
-                            if (!SupervisorID.equals("")){
+                            /*if (!SupervisorID.equals("")){
                                 attachFileAPI();
                             }else {
                                 Toast.makeText(getApplicationContext(), "Please Select Your Supervisor", Toast.LENGTH_LONG).show();
-                            }
+                            }*/
+                            attachFileAPI();
                         } else {
                             Toast.makeText(getApplicationContext(), "Please enter Claim Amount", Toast.LENGTH_LONG).show();
                         }
@@ -506,7 +532,8 @@ public class FMSNewClaimActivity extends AppCompatActivity {
             }
         });
 
-        imgAttach.setOnClickListener(new View.OnClickListener() {
+        //imgAttach.setOnClickListener(new View.OnClickListener() {
+        llAttach.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent uploadIntent = new Intent(Intent.ACTION_GET_CONTENT);
@@ -521,21 +548,26 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                     if (componentId != "") {
                         if (etDescription.getText().toString().length() > 0) {
                             if (etAmount.getText().toString().length() > 0) {
-                                if (!SupervisorID.equals("")){
+                                //if (!SupervisorID.equals("")){
                                     if (flag == 1) {
-                                        postoneimage();
+                                        //postoneimage();
+                                        postOneImage();
                                     } else if (flag == 2) {
-                                        posttwoimage();
+                                        //posttwoimage();
+                                        postTwoImage();
                                     } else if (flag == 3) {
-                                        postthreeimage();
+                                        //postthreeimage();
+                                        postThreeImage();
                                     } else if (flag == 4) {
-                                        postfourimage();
+                                        ///postfourimage();
+                                        postFourImage();
                                     } else if (flag == 5) {
-                                        postfiveimage();
+                                        //postfiveimage();
+                                        postFiveImage();
                                     }
-                                }else {
+                                /*}else {
                                     Toast.makeText(getApplicationContext(), "Please Select your Supervisor", Toast.LENGTH_LONG).show();
-                                }
+                                }*/
                             } else {
                                 Toast.makeText(getApplicationContext(), "Please enter Claim Amount", Toast.LENGTH_LONG).show();
                             }
@@ -553,7 +585,68 @@ public class FMSNewClaimActivity extends AppCompatActivity {
     }
 
 
-    private void setHideItem() {
+
+
+    private void setHideItem(JSONObject jsonObject) {
+        Log.e(TAG, "setHideItem: " + jsonObject);
+        final ProgressDialog progressBar = new ProgressDialog(this);
+        progressBar.setCancelable(true);//you can cancel it by pressing back button
+        progressBar.setMessage("Loading...");
+        progressBar.show();
+        AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
+                .addJSONObjectBody(jsonObject)
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        try {
+                            progressBar.dismiss();
+                            Log.e(TAG, "GET_COMMON_DROP_DOWN_FILL: " + response.toString(4));
+                            JSONObject job1 = response;
+                            String Response_Code = job1.optString("Response_Code");
+                            if (Response_Code.equals("101")) {
+                                String Response_Data = job1.optString("Response_Data");
+                                JSONArray jsonArray = new JSONArray(Response_Data);
+                                for (int i = 0; i < jsonArray.length(); i++) {
+                                    JSONObject obj = jsonArray.getJSONObject(i);
+                                    comeid = obj.optString("id");
+                                    Log.d(TAG, "comeeid: " + comeid);
+                                    String value = obj.optString("value");
+                                    Log.d(TAG, "comvalue: " + value);
+                                }
+
+                                JSONObject obj1 = new JSONObject();
+                                try {
+                                    obj1.put("DDL_Type", "450");
+                                    obj1.put("ID1", pref.getMasterId());
+                                    obj1.put("SecurityCode", pref.getSecurityCode());
+                                    setComponentItem_NEW(obj1);
+                                } catch (JSONException e) {
+                                    e.printStackTrace();
+                                }
+                            } else {
+                                hideAlert();
+                            }
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                            Toast.makeText(FMSNewClaimActivity.this, "Something went to wrong", Toast.LENGTH_SHORT).show();
+
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError anError) {
+                        progressBar.dismiss();
+                        Log.e(TAG, "GET_COMMON_DROP_DOWN_FILL: " + anError.getErrorBody());
+                    }
+                });
+    }
+
+
+    /*private void setHideItem() {
         String surl = AppData.url+"gcl_CommonDDL?ddltype=16&id1=" + pref.getEmpConId() + "&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d("compurl", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
@@ -581,8 +674,6 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                                     Log.d("comeeid", comeid);
                                     String value = obj.optString("value");
                                     Log.d("comvalue", value);
-
-
                                 }
                                 //setComponenetItem();
 
@@ -623,9 +714,13 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
     private void setComponentItem_NEW(JSONObject jsonObject) {
-        getSupervisorList();
+        //getSupervisorList();
+        final ProgressDialog progressBar = new ProgressDialog(this);
+        progressBar.setCancelable(true);//you can cancel it by pressing back button
+        progressBar.setMessage("Loading...");
+        progressBar.show();
         AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
                 .addJSONObjectBody(jsonObject)
                 .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
@@ -636,6 +731,7 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
+                            progressBar.dismiss();
                             Log.e(TAG, "COMPONENT_ITEM: "+response.toString(4) );
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
@@ -661,6 +757,20 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                                 spComponent.setSelection(0);
                                 spComponent.setAdapter(spinnerArrayAdapter);
 
+                                //getSupervisorList();
+
+                                JSONObject obj1=new JSONObject();
+                                try {
+                                    obj1.put("DDL_Type", "SUPM");
+                                    obj1.put("ID1",pref.getEmpClintId());
+                                    obj1.put("ID2",pref.getEmpClintId());
+                                    obj1.put("ID3",0);
+                                    obj1.put("SecurityCode",pref.getSecurityCode());
+                                    getSupervisorList(obj1);
+                                } catch (JSONException e) {
+                                    e.printStackTrace();
+                                }
+
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -670,12 +780,13 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
+                        progressBar.dismiss();
                         Log.e(TAG, "COMPONENT_ITEM_error: "+anError.getErrorBody());
                     }
                 });
     }
 
-    private void setComponenetItem() {
+    /*private void setComponenetItem() {
         getSupervisorList();
         String surl = AppData.url+"gcl_CommonDDL?ddltype=160&id1=" + pref.getEmpConId() + "&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d("compurl", surl);
@@ -737,7 +848,7 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
     private void cameraIntent() {
         ContentValues values = new ContentValues();
@@ -1018,7 +1129,7 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                         e.printStackTrace();
                     }
                     Log.d("imageSixw", String.valueOf(getReadableFileSize(pictureFile.length())));
-                    alerDialog3.dismiss();
+                    //alerDialog3.dismiss();
 
 
                 }
@@ -1038,13 +1149,14 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                                     .setMaxHeight(300)
                                     .compressToFile(file);
                             //  Log.d(TAG, "filePath=" + filePath);
-                            imageStream = getContentResolver().openInputStream(uri);
+                            /*imageStream = getContentResolver().openInputStream(uri);
                             Bitmap bm = cropToSquare(BitmapFactory.decodeStream(imageStream));
                             ByteArrayOutputStream baos = new ByteArrayOutputStream();
                             bm.compress(Bitmap.CompressFormat.PNG, 10, baos); //bm is the bitmap object
                             byte[] b = baos.toByteArray();
                             encodedImage = Base64.encodeToString(b, Base64.DEFAULT);
-                            imgGalleryOne.setImageBitmap(bm);
+                            imgGalleryOne.setImageBitmap(bm);*/
+                            imgGalleryOne.setImageURI(uri);
 
                             galleryflagone = "1";
 
@@ -1066,19 +1178,20 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                             uri = data.getData();
                             String filePath = getRealPathFromURIPath(uri, FMSNewClaimActivity.this);
                             file = new File(filePath);
-                            compressedImageFile2 = new ImageZipper(FMSNewClaimActivity.this)
+                            compressedImageFile1 = new ImageZipper(FMSNewClaimActivity.this)
                                     .setQuality(100)
                                     .setMaxWidth(300)
                                     .setMaxHeight(300)
                                     .compressToFile(file);
                             //  Log.d(TAG, "filePath=" + filePath);
-                            imageStream = getContentResolver().openInputStream(uri);
+                            /*imageStream = getContentResolver().openInputStream(uri);
                             Bitmap bm = cropToSquare(BitmapFactory.decodeStream(imageStream));
                             ByteArrayOutputStream baos = new ByteArrayOutputStream();
                             bm.compress(Bitmap.CompressFormat.PNG, 10, baos); //bm is the bitmap object
                             byte[] b = baos.toByteArray();
-                            encodedImage = Base64.encodeToString(b, Base64.DEFAULT);
-                            imgGalleryTwo.setImageBitmap(bm);
+                            encodedImage = Base64.encodeToString(b, Base64.DEFAULT);*/
+                            //imgGalleryTwo.setImageBitmap(bm);
+                            imgGalleryTwo.setImageURI(uri);
 
                             galleryflagtwo = "1";
 
@@ -1162,6 +1275,86 @@ public class FMSNewClaimActivity extends AppCompatActivity {
         return cropImg;
     }
 
+    private void postOneImage() {
+        Log.e(TAG, "postOneImage: " + "AEMEmployeeID: " + pref.getEmpId()
+                + "\nAEMComponentID: " + componentId
+                + "\nDescription: " + description
+                + "\nReimbursementAmount: " + amount
+                + "\nYear: " + year
+                + "\nMonth: " + month
+                + "\nSecurityCode: " + securitycode
+                + "\nConveyanceTypeId: " + componentId
+                + "\nLocationTypeID: " + "0"
+                + "\nReimbursementDate: " + "0"
+                + "\nSupervisorID: " + SupervisorID
+                + "\nSingleFile: File"
+        );
+
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", compressedImageFile)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        String Response_Code = job1.optString("Response_Code");
+                        String Response_Message = job1.optString("Response_Message");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        if (Response_Code.equals("101")) {
+                            //postoneimage();
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), Response_Message, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                        // boolean _status = job1.getBoolean("status");
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        // handle error
+                        progressDialog.dismiss();
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
     private void postoneimage() {
         Log.d("rem", "1");
         progressDialog.show();
@@ -1179,9 +1372,15 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                 UploadObject extraWorkingDayModel = response.body();
                 if (extraWorkingDayModel.isResponseStatus()) {
                     //  Toast.makeText(getApplicationContext(), extraWorkingDayModel.getResponseText(), Toast.LENGTH_SHORT).show();
-                    successAlert(extraWorkingDayModel.getResponseText());
-
-
+                    // successAlert(extraWorkingDayModel.getResponseText());
+                    ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, extraWorkingDayModel.getResponseText(), new ShowDialog.ResultListener() {
+                        @Override
+                        public void onSuccess() {
+                            Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                            startActivity(intent);
+                            finish();
+                        }
+                    });
                 } else {
                     Toast.makeText(getApplicationContext(), extraWorkingDayModel.getResponseText(), Toast.LENGTH_SHORT).show();
                 }
@@ -1190,12 +1389,9 @@ public class FMSNewClaimActivity extends AppCompatActivity {
             @Override
             public void onFailure(Call<UploadObject> call, Throwable t) {
                 progressDialog.dismiss();
-
                 Log.e("error", "Error " + t.getMessage());
                 Toast.makeText(getApplicationContext(), "Something went wrong!Please try again", Toast.LENGTH_LONG).show();
-
             }
-
         });
 
     }
@@ -1286,6 +1482,72 @@ public class FMSNewClaimActivity extends AppCompatActivity {
         });
 
     }
+    private void postThreeImage() {
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", compressedImageFile)
+                .addMultipartFile("SingleFile", compressedImageFile1)
+                .addMultipartFile("SingleFile", compressedImageFile2)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        //String responseText = job1.optString("responseText");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        String Response_Code = job1.optString("Response_Code");
+                        String Response_Message = job1.optString("Response_Message");
+                        if (Response_Code.equals("101")) {
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        progressDialog.dismiss();
+                        // handle error
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
 
     private void postfourimage() {
         Log.d("rem", "4");
@@ -1335,6 +1597,142 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
         });
 
+    }
+
+    private void postFourImage() {
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", compressedImageFile)
+                .addMultipartFile("SingleFile", compressedImageFile1)
+                .addMultipartFile("SingleFile", compressedImageFile2)
+                .addMultipartFile("SingleFile", compressedImageFile3)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        //String responseText = job1.optString("responseText");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        String Response_Code = job1.optString("Response_Code");
+                        String Response_Message = job1.optString("Response_Message");
+                        if (Response_Code.equals("101")) {
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        // handle error
+                        progressDialog.dismiss();
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private void postFiveImage() {
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", compressedImageFile)
+                .addMultipartFile("SingleFile", compressedImageFile1)
+                .addMultipartFile("SingleFile", compressedImageFile2)
+                .addMultipartFile("SingleFile", compressedImageFile3)
+                .addMultipartFile("SingleFile", compressedImageFile4)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        //String responseText = job1.optString("responseText");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        String Response_Code = job1.optString("Response_Code");
+                        String Response_Message = job1.optString("Response_Message");
+                        if (Response_Code.equals("101")) {
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        // handle error
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
     private void postfiveimage() {
@@ -1687,6 +2085,7 @@ public class FMSNewClaimActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
 
         //Checking the request code of our request
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == STORAGE_PERMISSION_CODE) {
 
             //If permission is granted
@@ -1705,10 +2104,83 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
     public void uploadMultipart() {
         //getting name for the pdf
-
         //getting the actual path of the pdf
+        Log.e(TAG, "uploadMultipart: "+"AEMEmployeeID"+pref.getEmpId()
+                +"\nAEMComponentID"+componentId
+                +"\nDescription"+description
+                +"\nReimbursementAmount"+amount
+                +"\nYear"+year
+                +"\nMonth"+month
+                +"\nSecurityCode"+securitycode
+                +"\nConveyanceTypeId"+componentId
+                +"\nLocationTypeID"+"0"
+                +"\nReimbursementDate"+"0"
+                +"\nSupervisorID"+SupervisorID);
 
-            AndroidNetworking.upload(UPLOAD_URL)
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", pdfFile)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        //String responseText = job1.optString("responseText");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        String Response_Code = job1.optString("Response_Code");
+                        String Response_Message = job1.optString("Response_Message");
+                        if (Response_Code.equals("101")) {
+                            //successAlert(responseText);
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), Response_Message, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        // handle error
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
+
+            /*AndroidNetworking.upload(UPLOAD_URL)
                     .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
                     .addMultipartParameter("AEMComponentID", componentId)
                     .addMultipartParameter("Description", description)
@@ -1768,10 +2240,7 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
                             Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                         }
-                    });
-
-
-
+                    });*/
     }
 
     public void uploadMultipartwithfile() {
@@ -1779,7 +2248,8 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
         //getting the actual path of the pdf
 
-        AndroidNetworking.upload(UPLOAD_URL)
+        //AndroidNetworking.upload(AppData.Reimbursement_Save_FMS)
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
                 .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -1792,6 +2262,71 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("ReimbursementDate", "0")
                 .addMultipartParameter("SupervisorID", SupervisorID)
                 .addMultipartFile("SingleFile", pdfFile)
+                .addMultipartFile("SingleFile1", compressedImageFile)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        String Response_Message = job1.optString("Response_Message");
+                        String Response_Code = job1.optString("Response_Code");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        if (Response_Code.equals("101")) {
+                            //postoneimage();
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this,Response_Message,new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), Response_Message, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                        // boolean _status = job1.getBoolean("status");
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        // handle error
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
+
+        /*AndroidNetworking.upload(UPLOAD_URL)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", pdfFile)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setPercentageThresholdForCancelling(60)
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
@@ -1808,28 +2343,16 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         progressDialog.dismiss();
-
-
                         JSONObject job1 = response;
                         Log.e("response12", "@@@@@@" + job1);
                         String responseText = job1.optString("responseText");
                         boolean responseStatus = job1.optBoolean("responseStatus");
-
                         if (responseStatus) {
-
                             postoneimage();
-
                         } else {
-
                             Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
-
                         }
-
-
                         // boolean _status = job1.getBoolean("status");
-
-
-
                     }
 
                     @Override
@@ -1839,18 +2362,15 @@ public class FMSNewClaimActivity extends AppCompatActivity {
 
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });
-
-
-
+                });*/
     }
 
     public void uploadMultipartwithTwofile() {
         //getting name for the pdf
 
         //getting the actual path of the pdf
-
-        AndroidNetworking.upload(UPLOAD_URL)
+        //AndroidNetworking.upload(AppData.Reimbursement_Save_FMS)
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
                 .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -1863,6 +2383,72 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("ReimbursementDate", "0")
                 .addMultipartParameter("SupervisorID", SupervisorID)
                 .addMultipartFile("SingleFile", pdfFile)
+                .addMultipartFile("SingleFile1", compressedImageFile)
+                .addMultipartFile("SingleFile2", compressedImageFile1)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        String Response_Code = job1.optString("Response_Code");
+                        String Response_Message = job1.optString("Response_Message");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        if (Response_Code.equals("101")) {
+                            //postoneimage();
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                        // boolean _status = job1.getBoolean("status");
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        // handle error
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
+
+        /*AndroidNetworking.upload(UPLOAD_URL)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", pdfFile)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setPercentageThresholdForCancelling(60)
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
@@ -1879,41 +2465,25 @@ public class FMSNewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         progressDialog.dismiss();
-
-
                         JSONObject job1 = response;
                         Log.e("response12", "@@@@@@" + job1);
                         String responseText = job1.optString("responseText");
                         boolean responseStatus = job1.optBoolean("responseStatus");
-
                         if (responseStatus) {
-
                             postoneimage();
-
                         } else {
-
                             Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
-
                         }
-
-
                         // boolean _status = job1.getBoolean("status");
-
-
-
                     }
 
                     @Override
                     public void onError(ANError error) {
                         // handle error
                         Log.e("errt", String.valueOf(error));
-
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });
-
-
-
+                });*/
     }
 
 
@@ -2000,26 +2570,137 @@ public class FMSNewClaimActivity extends AppCompatActivity {
     }
 
     private void attachFileAPI(){
-        if (pdfflag == 1) {
-            uploadMultipart();
+        if (pdfflag==1 && galleryflagone.equals("1") && galleryflagtwo.equals("1")){
+            uploadMultipartwithTwofile();
         }else if (pdfflag==1 && galleryflagone.equals("1")){
             uploadMultipartwithfile();
-
-        }else if (pdfflag==1 && galleryflagone.equals("1")&& galleryflagtwo.equals("1")){
-            uploadMultipartwithTwofile();
-
-        }else if (galleryflagone.equals("1")){
-            postoneimage();
-
+        }else  if (pdfflag == 1) {
+            uploadMultipart();
+        } else if (galleryflagone.equals("1")){
+            //postoneimage();
+            postOneImage();
         }else if (galleryflagtwo.equals("1")){
-            posttwoimage();
-
+            //posttwoimage();
+            postTwoImage();
         }else {
             Toast.makeText(FMSNewClaimActivity.this,"Please Attach Your Reimbusement File",Toast.LENGTH_LONG).show();
         }
     }
 
-    private void getSupervisorList() {
+    private void postTwoImage() {
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
+                .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
+                .addMultipartParameter("AEMComponentID", componentId)
+                .addMultipartParameter("Description", description)
+                .addMultipartParameter("ReimbursementAmount", amount)
+                .addMultipartParameter("Year", year)
+                .addMultipartParameter("Month", month)
+                .addMultipartParameter("SecurityCode", securitycode)
+                .addMultipartParameter("ConveyanceTypeId", componentId)
+                .addMultipartParameter("LocationTypeID", "0")
+                .addMultipartParameter("ReimbursementDate", "0")
+                .addMultipartParameter("SupervisorID", SupervisorID)
+                .addMultipartFile("SingleFile", compressedImageFile)
+                .addMultipartFile("SingleFile", compressedImageFile1)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setPercentageThresholdForCancelling(60)
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .setUploadProgressListener(new UploadProgressListener() {
+                    @Override
+                    public void onProgress(long bytesUploaded, long totalBytes) {
+                        progressDialog.show();
+                    }
+                })
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        Log.e("response12", "@@@@@@" + job1);
+                        //String responseText = job1.optString("responseText");
+                        //boolean responseStatus = job1.optBoolean("responseStatus");
+                        String Response_Code = job1.optString("Response_Code");
+                        String Response_Message = job1.optString("Response_Message");
+                        if (Response_Code.equals("101")) {
+                            ShowDialog.showSuccessDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FMSNewClaimActivity.this, ClaimReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
+                        } else {
+                            //Toast.makeText(getApplicationContext(), Response_Message, Toast.LENGTH_LONG).show();
+                            ShowDialog.showAlertDialog(FMSNewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+
+                                }
+                            });
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        // handle error
+                        progressDialog.dismiss();
+                        Log.e("errt", String.valueOf(error));
+                        Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+
+    private void getSupervisorList(JSONObject jsonObject) {
+        final ProgressDialog progressBar = new ProgressDialog(this);
+        progressBar.setCancelable(true);//you can cancel it by pressing back button
+        progressBar.setMessage("Loading...");
+        progressBar.show();
+        AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
+                .addJSONObjectBody(jsonObject)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        try {
+                            progressBar.dismiss();
+                            Log.e(TAG, "SUPERVISOR_LIST: "+response.toString(4));
+                            JSONObject job1 = response;
+                            String Response_Code = job1.optString("Response_Code");
+                            String Response_Message = job1.optString("Response_Message");
+                            if (Response_Code.equals("101")) {
+                                String Response_Data = job1.optString("Response_Data");
+                                JSONArray jsonArray = new JSONArray(Response_Data);
+                                for (int i = 0; i < jsonArray.length(); i++) {
+                                    JSONObject obj = jsonArray.getJSONObject(i);
+                                    String comid = obj.optString("ID");
+                                    Log.d("comid", comid);
+                                    String value = obj.optString("VALUE");
+                                    SpineerItemModel mainDocModule = new SpineerItemModel(value, comid);
+                                    supervisorList.add(mainDocModule);
+                                }
+                            }
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                            Toast.makeText(FMSNewClaimActivity.this, "Something went to wrong", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError anError) {
+                        progressBar.dismiss();
+                        Log.e(TAG, "SUPERVISOR_LIST_error: "+anError.getErrorBody());
+                    }
+                });
+    }
+
+    /*private void getSupervisorList() {
         String surl = AppData.url + "gcl_CommonDDL?ddltype=SUPM&id1="+pref.getEmpClintId()+"&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d("SupervisorUrl", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
@@ -2069,7 +2750,7 @@ public class FMSNewClaimActivity extends AppCompatActivity {
         }) {
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
 
     private void openSupervisorPopUp() {
