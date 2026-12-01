@@ -45,7 +45,10 @@ import java.util.Calendar;
 
 import io.cordova.myapp00d753.R;
 
+import io.cordova.myapp00d753.activity.LoginActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
+import io.cordova.myapp00d753.activity.WeeklyOffAttendanceActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.ApproverAutoCompleteAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.MetsoAttendanceAdapter;
@@ -58,6 +61,7 @@ import io.cordova.myapp00d753.module.BackLogAttendanceModel;
 
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.Pref;
+import io.cordova.myapp00d753.utility.ShowDialog;
 import io.cordova.myapp00d753.utility.Util;
 
 public class MetsoAttendanceRegularizationActivity extends AppCompatActivity implements View.OnClickListener {
@@ -300,12 +304,13 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
         pg.setCancelable(false);
         pg.show();*/
         Log.e(TAG, "regularizationSaveApiCall: strDayBreakUp: "+strDayBreakUp+"\nSiteid: "+siteID+"\nApproverid: "+approverID+"\nSecurityCode: "+pref.getSecurityCode());
-        AndroidNetworking.upload( AppData.url+"gcl_AttendanceRegularization/SaveForMetso")
+        AndroidNetworking.upload( AppData.newv2url+"gcl_AttendanceRegularization/SaveForMetso")
                 .addMultipartParameter("StrDayBreakUp", strDayBreakUp)
                 .addMultipartParameter("Siteid", String.valueOf(siteID))
                 .addMultipartParameter("Approverid", String.valueOf(approverID))
                 .addMultipartParameter("SetMsg","")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -325,7 +330,14 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
                         String responseText=job.optString("responseText");
                         boolean responseStatus = job.optBoolean("responseStatus");
                         if (responseStatus) {
-                            successAlert();
+                            ShowDialog.showSuccessDialog(MetsoAttendanceRegularizationActivity.this, "Backlog Attendance saved successfully", new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(MetsoAttendanceRegularizationActivity.this, MetsoAttendanceReportActivity.class);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            });
                         } else {
                             Toast.makeText(MetsoAttendanceRegularizationActivity.this,responseText,Toast.LENGTH_LONG).show();
                         }
@@ -338,46 +350,16 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
                         // handle error
                         Log.e("Regularization_error",error.toString());
                         progressDialog.dismiss();
-                        Toast.makeText(getApplicationContext(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(MetsoAttendanceRegularizationActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(MetsoAttendanceRegularizationActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
 
-    private void successAlert() {
-        AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(MetsoAttendanceRegularizationActivity.this, R.style.CustomDialogNew);
-        LayoutInflater inflater = (LayoutInflater) getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        View dialogView = inflater.inflate(R.layout.dialog_success, null);
-        dialogBuilder.setView(dialogView);
-        TextView tvInvalidDate = (TextView) dialogView.findViewById(R.id.tvSuccess);
-
-        tvInvalidDate.setText("Backlog Attendance saved successfully");
-
-
-
-        Button btnOk = (Button) dialogView.findViewById(R.id.btnOk);
-        btnOk.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-             /*   if (imgLike.getVisibility()==View.VISIBLE){
-                    imgLike.setVisibility(View.GONE);
-                }*/
-                alerDialog1.dismiss();
-                Intent intent = new Intent(MetsoAttendanceRegularizationActivity.this, MetsoAttendanceReportActivity.class);
-                startActivity(intent);
-                finish();
-                //backLogItem.clear();
-                //backlogDetails="";
-                //getAttendanceRegularizationData();
-            }
-        });
-
-        alerDialog1 = dialogBuilder.create();
-        alerDialog1.setCancelable(true);
-        Window window = alerDialog1.getWindow();
-        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
-        window.setGravity(Gravity.CENTER);
-        alerDialog1.show();
-    }
 
     private void showStartDatePicker() {
         final Calendar c = Calendar.getInstance();
@@ -460,7 +442,8 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
             }
         });*/
 
-        AndroidNetworking.get(AppData.url+"gcl_AttendanceRegularization")
+        //AndroidNetworking.get(AppData.url+"gcl_AttendanceRegularization")
+        AndroidNetworking.get(AppData.newv2url+"gcl_AttendanceRegularization/get")
                     .addQueryParameter("DbOperation", "1")
                     .addQueryParameter("empid", pref.getEmpId())
                     .addQueryParameter("clientid",pref.getEmpClintId())
@@ -469,6 +452,7 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
                     .addQueryParameter("todate", currentDate)
                     //.addQueryParameter("todate", endDate)
                     .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                    .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
@@ -509,18 +493,26 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
                         llLoader.setVisibility(View.GONE);
                         //progressDialog.cancel();
                         // Handle the error response
-                        Toast.makeText(MetsoAttendanceRegularizationActivity.this, "Timeout for network problem, please try again.", Toast.LENGTH_SHORT).show();
                         Log.e(TAG, "SHIFT_RESPONSE_error: "+error);
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(MetsoAttendanceRegularizationActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(MetsoAttendanceRegularizationActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(MetsoAttendanceRegularizationActivity.this, "Timeout for network problem, please try again.", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 });
     }
 
     private void getMetsoShiftData() {
         progressDialog.show();
-        AndroidNetworking.get(AppData.url+"Leave/Get_MetsoAttendanceData")
+        AndroidNetworking.get(AppData.newv2url+"Leave/Get_MetsoAttendanceData")
                 .addQueryParameter("Mode", "2")
                 .addQueryParameter("CompanyID", ClientID)
-                .addQueryParameter("SecurityCode", "0000")
+                .addQueryParameter("SecurityCode",  pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
@@ -557,10 +549,11 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
     }
 
     private void getMetsoLocationData() {
-        AndroidNetworking.get(AppData.url+"Leave/Get_MetsoAttendanceData")
+        AndroidNetworking.get(AppData.newv2url+"Leave/Get_MetsoAttendanceData")
                 .addQueryParameter("Mode", "1")
                 .addQueryParameter("CompanyID", ClientID)
-                .addQueryParameter("SecurityCode", "0000")
+                .addQueryParameter("SecurityCode",  pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
@@ -597,10 +590,11 @@ public class MetsoAttendanceRegularizationActivity extends AppCompatActivity imp
     }
 
     private void getApproverList() {
-        AndroidNetworking.get(AppData.url+"Leave/Get_MetsoAttendanceData")
+        AndroidNetworking.get(AppData.newv2url+"Leave/Get_MetsoAttendanceData")
                 .addQueryParameter("Mode", "3")
                 .addQueryParameter("CompanyID", ClientID)
-                .addQueryParameter("SecurityCode", "0000")
+                .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override

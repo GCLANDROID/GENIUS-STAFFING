@@ -43,6 +43,7 @@ import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -80,22 +81,27 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.Retrofit.RetrofitClient;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.bosch.BoschAndroidXCameraActivity;
 import io.cordova.myapp00d753.activity.bosch.BoschAttendanceReportActivity;
 import io.cordova.myapp00d753.activity.bosch.adapter.PunchTypeAdapter;
 import io.cordova.myapp00d753.activity.bosch.model.BoschPunchTypeModel;
+import io.cordova.myapp00d753.activity.metso.MetsoPMSTargetAchivementActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.model.LocationSpinnerModel;
 import io.cordova.myapp00d753.activity.metso.model.MetsoLocationModel;
 import io.cordova.myapp00d753.activity.metso.model.MetsoShiftModel;
 import io.cordova.myapp00d753.activity.metso.model.ShiftSpinnerModel;
+import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.GPSTracker;
 import io.cordova.myapp00d753.utility.Pref;
@@ -168,7 +174,8 @@ public class GeoFenceAttendanceWithPunchTypeActivity extends AppCompatActivity i
 
 
     private void getPunchType() {
-        String surl = AppData.url+"Leave/PunchType?CompanyID="+pref.getEmpClintId()+"&Clientofficeid="+pref.getEmpClintOffId()+"&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"Leave/PunchType?CompanyID="+pref.getEmpClintId()+"&Clientofficeid="+pref.getEmpClintOffId()+"&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"Leave/PunchType?CompanyID="+pref.getEmpClintId()+"&Clientofficeid="+pref.getEmpClintOffId()+"&SecurityCode="+pref.getSecurityCode();
         Log.d("inputLogin", surl);
 
         final ProgressDialog progressDialog=new ProgressDialog(GeoFenceAttendanceWithPunchTypeActivity.this);
@@ -219,16 +226,28 @@ public class GeoFenceAttendanceWithPunchTypeActivity extends AppCompatActivity i
             public void onErrorResponse(VolleyError error) {
                 progressDialog.dismiss();
                 //Toast.makeText(LoginActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(GeoFenceAttendanceWithPunchTypeActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(GeoFenceAttendanceWithPunchTypeActivity.this);
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
+       /* RequestQueue requestQueue = Volley.newRequestQueue(GeoFenceAttendanceWithPunchTypeActivity.this);
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 300000,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));*/
     }
 
     private void btnOnClick() {

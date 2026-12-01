@@ -66,6 +66,7 @@ import java.util.Locale;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.Retrofit.RetrofitClient;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.ComponentSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.ShiftSpinnerAdapter;
@@ -371,7 +372,7 @@ public class GeoFenceAttendanceWithShiftActivity extends AppCompatActivity  impl
                 +"\nSecurityCode:"+pref.getSecurityCode());
 
 
-        AndroidNetworking.upload(AppData.url + "gcl_post_attedanceGeofenceMetso")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_attedanceGeofenceMetso/PostFormData")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Shiftid", Shiftid)
@@ -379,6 +380,7 @@ public class GeoFenceAttendanceWithShiftActivity extends AppCompatActivity  impl
                 .addMultipartParameter("Longitude", longitude)
                 .addMultipartParameter("Latitude", latitude)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -412,6 +414,12 @@ public class GeoFenceAttendanceWithShiftActivity extends AppCompatActivity  impl
                     public void onError(ANError error) {
                         Log.e(TAG, "onResponse: onError: " + error);
                         progressDialog.cancel();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(GeoFenceAttendanceWithShiftActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(GeoFenceAttendanceWithShiftActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

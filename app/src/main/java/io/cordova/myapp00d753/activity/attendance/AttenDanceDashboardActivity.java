@@ -35,6 +35,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -81,6 +82,7 @@ import io.cordova.myapp00d753.activity.NEW.NEW_AttendanceReportActivity;
 import io.cordova.myapp00d753.activity.NEW.NEW_HolidayMarkingActivity;
 import io.cordova.myapp00d753.activity.NEW.NEW_HolidayViewActivity;
 import io.cordova.myapp00d753.activity.NEW.NEW_WeeklyOffAttendanceActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.PFDashBoardActivity;
 import io.cordova.myapp00d753.activity.QRCodeScannerActivity;
@@ -92,6 +94,7 @@ import io.cordova.myapp00d753.activity.WeeklyOffAttendanceActivity;
 import io.cordova.myapp00d753.activity.bosch.BoschAttendanceReportActivity;
 import io.cordova.myapp00d753.activity.metso.MetsoPMSTargetAchivementActivity;
 import io.cordova.myapp00d753.adapter.AttendanceCalenderAdapter;
+import io.cordova.myapp00d753.bluedart.BlueDartAttenDanceDashboardActivity;
 import io.cordova.myapp00d753.customcalender.CustomCalendar;
 import io.cordova.myapp00d753.customcalender.OnDateSelectedListener;
 import io.cordova.myapp00d753.customcalender.OnNavigationButtonClickedListener;
@@ -633,7 +636,7 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
     }
 
 
-    private void getAttendanceList(int year, int month) {
+    /*private void getAttendanceList(int year, int month) {
         presentDays = new ArrayList<>();
         dateList = new ArrayList<>();
         HashMap<Integer, Object> dateHashmap = new HashMap<>();
@@ -717,7 +720,7 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
     private void getAttendanceListForNav(JSONObject jsonObject, Calendar calendar) {
         Log.e(TAG, "getAttendanceListForNav: "+jsonObject);
@@ -1101,7 +1104,8 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
     }
 
     private void weeklyfunction() {
-        String surl = AppData.url + "get_GCLSelfAttendanceWoLeave?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=1&AID=0&ApproverStatus=4&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode=" + pref.getSecurityCode() + "&DbOperation=6&AttIds=0";
+        //String surl = AppData.url + "get_GCLSelfAttendanceWoLeave?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=1&AID=0&ApproverStatus=4&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode=" + pref.getSecurityCode() + "&DbOperation=6&AttIds=0";
+        String surl = AppData.newv2url + "get_GCLSelfAttendanceWoLeave/get?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=1&AID=0&ApproverStatus=4&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode=" + pref.getSecurityCode() + "&DbOperation=6&AttIds=0";
         Log.e(TAG, "weeklyfunction: URL: "+surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -1142,9 +1146,19 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
                 Toast.makeText(AttenDanceDashboardActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
 
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(AttenDanceDashboardActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
@@ -1367,7 +1381,8 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
     }
 
     private void getShift() {
-        String surl = AppData.url + "post_attedanceRoster/Get_Shift?CompanyID=AEMCLI1410000807&EmployeeID=" + pref.getEmpId() + "&AttendanceDate=" + currentDate + "&SecurityCode=" + pref.getSecurityCode();
+        //String surl = AppData.url + "post_attedanceRoster/Get_Shift?CompanyID=AEMCLI1410000807&EmployeeID=" + pref.getEmpId() + "&AttendanceDate=" + currentDate + "&SecurityCode=" + pref.getSecurityCode();
+        String surl = AppData.newv2url + "post_attedanceRoster/Get_Shift?CompanyID=AEMCLI1410000807&EmployeeID=" + pref.getEmpId() + "&AttendanceDate=" + currentDate + "&SecurityCode=" + pref.getSecurityCode();
         Log.d("attencinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -1435,9 +1450,19 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
                 Toast.makeText(AttenDanceDashboardActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
 
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(AttenDanceDashboardActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
@@ -1701,7 +1726,6 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
                             if (pref.getShiftFlag().equals("1")) {
                                 getShift();
                             } else {
-
                                 openMarkAttendanceActivities();
                             }
                             break;
@@ -1843,7 +1867,7 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
     }
 
 
-    private void getPMSSubmitDetails() {
+    /*private void getPMSSubmitDetails() {
         String surl = AppData.url + "gcl_EmployeePMS_Metso?MasterID=" + pref.getMasterId() + "&SecurityCode=" + pref.getSecurityCode();
         Log.d("attencinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
@@ -1894,13 +1918,12 @@ public class AttenDanceDashboardActivity extends AppCompatActivity implements Vi
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
-    }
+    }*/
     void getSubmenu(JSONObject objSubmenu){
         Log.e(TAG, "getSubmenu: "+objSubmenu);
        //AndroidNetworking.post("https://gsppi.geniusconsultant.com/GSPPI_API_V2/api/LAMS/GetSubServiceMenu")
        AndroidNetworking.post(AppData.LAMS_GetSubServiceMenu)
                .addJSONObjectBody(objSubmenu)
-               //.addHeaders("SecurityKey", "gStbCQYjYBDCQ4fkGoQSUj7LYe8uVdZ1")
                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                .setTag("uploadTest")
                .setPriority(Priority.HIGH)

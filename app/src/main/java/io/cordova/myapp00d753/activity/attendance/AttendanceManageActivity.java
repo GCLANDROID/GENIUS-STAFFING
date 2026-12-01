@@ -83,6 +83,7 @@ import io.cordova.myapp00d753.AndroidXCamera.FrontAndroidXCameraActivity;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
 import io.cordova.myapp00d753.activity.FaceRecognitation;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.module.AttendanceManageModule;
 import io.cordova.myapp00d753.module.AttendanceService;
@@ -516,6 +517,7 @@ public class AttendanceManageActivity extends AppCompatActivity implements OnMap
     @Override
     public void onRequestPermissionsResult(int requestCode,
                                            String permissions[], int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         switch (requestCode) {
 
             // other 'case' lines to check for other
@@ -679,13 +681,15 @@ public class AttendanceManageActivity extends AppCompatActivity implements OnMap
     private void attendance() {
         btnSubmit.setVisibility(View.GONE);
         llL.setVisibility(View.VISIBLE);
-        AndroidNetworking.upload(AppData.url + "post_attedance")
+        //AndroidNetworking.upload(AppData.url + "post_attedance")
+        AndroidNetworking.upload(AppData.newv2url + "post_attedance/PostFormData")
                 .addMultipartFile("File", compressedImageFile)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Longitude", longt)
                 .addMultipartParameter("Latitude", lat)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -710,14 +714,6 @@ public class AttendanceManageActivity extends AppCompatActivity implements OnMap
                         }else {
                             Toast.makeText(AttendanceManageActivity.this,responseText,Toast.LENGTH_LONG).show();
                         }
-
-
-
-
-                        // boolean _status = job1.getBoolean("status");
-
-
-                        // do anything with response
                     }
 
                     @Override
@@ -725,8 +721,14 @@ public class AttendanceManageActivity extends AppCompatActivity implements OnMap
                         // handle error
                         btnSubmit.setVisibility(View.VISIBLE);
                         llL.setVisibility(View.GONE);
-                        Toast.makeText(AttendanceManageActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(AttendanceManageActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(AttendanceManageActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(AttendanceManageActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -743,7 +745,7 @@ public class AttendanceManageActivity extends AppCompatActivity implements OnMap
         progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("uploading...");
         progressBar.show();
-        Call<AttendanceManageModule> datumCall = ApiClient.getService().getDatas(empId, address, longt, lat, pref.getSecurityCode());
+        /*Call<AttendanceManageModule> datumCall = ApiClient.getService().getDatas(empId, address, longt, lat, pref.getSecurityCode());
         datumCall.enqueue(new Callback<AttendanceManageModule>() {
             @Override
             public void onResponse(Call<AttendanceManageModule> call, Response<AttendanceManageModule> response) {
@@ -762,9 +764,46 @@ public class AttendanceManageActivity extends AppCompatActivity implements OnMap
             public void onFailure(Call<AttendanceManageModule> call, Throwable t) {
 
             }
+        });*/
+        
+        AndroidNetworking.upload(AppData.newv2url+"gcl_post_attedance/PostFormData")
+                .addMultipartParameter("AEMEmployeeID", empId)
+                .addMultipartParameter("Address", address)
+                .addMultipartParameter("Longitude", longt)
+                .addMultipartParameter("Latitude", lat)
+                .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressBar.dismiss();
+                        JSONObject job = response;
+                        responseText = job.optString("responseText");
+                        boolean responseStatus = job.optBoolean("responseStatus");
+                        if(responseStatus){
+                            successAlert();;
+                        } else {
+                            Toast.makeText(AttendanceManageActivity.this, responseText, Toast.LENGTH_SHORT).show();
+                        }
+                    }
 
+                    @Override
+                    public void onError(ANError anError) {
+                        progressBar.dismiss();
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(AttendanceManageActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(AttendanceManageActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(AttendanceManageActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
 
-        });
     }
 
 
@@ -774,11 +813,12 @@ public class AttendanceManageActivity extends AppCompatActivity implements OnMap
         View dialogView = inflater.inflate(R.layout.dialog_success, null);
         dialogBuilder.setView(dialogView);
         TextView tvInvalidDate = (TextView) dialogView.findViewById(R.id.tvSuccess);
-        if (addflag == 1) {
+        tvInvalidDate.setText("Your attendance has been saved successfully.");
+        /*if (addflag == 1) {
             tvInvalidDate.setText("Your attendance has been saved successfully.");
         } else {
             tvInvalidDate.setText("Your attendance has been saved successfully.");
-        }
+        }*/
         Button btnOk = (Button) dialogView.findViewById(R.id.btnOk);
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override

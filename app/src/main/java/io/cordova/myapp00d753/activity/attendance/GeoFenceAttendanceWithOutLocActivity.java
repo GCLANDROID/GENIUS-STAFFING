@@ -83,6 +83,7 @@ import java.util.regex.Pattern;
 import io.cordova.myapp00d753.AndroidXCamera.AndroidXCameraActivity;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.databinding.ActivityBlueDartAttendanceManageBinding;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.GPSTracker;
@@ -102,7 +103,7 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
     public static final int MY_PERMISSIONS_REQUEST_LOCATION = 0;
     NetworkConnectionCheck connectionCheck;
     LatLng latLng;
-    private static final String SERVER_PATH = AppData.url;
+    //private static final String SERVER_PATH = AppData.url;
     GoogleApiClient googleApiClient;
     GPSTracker gps;
     double latitude, longitude;
@@ -137,6 +138,7 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
         binding = DataBindingUtil.setContentView(this, R.layout.activity_blue_dart_attendance_manage);
         // locationalerts();
         initialize();
+
         setUpMapIfNeeded();
         // attendanceCheck();
         onClick();
@@ -682,12 +684,14 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
         pd.setMessage("Loading...");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppData.url + "gcl_post_attedanceGeofence")
+        //AndroidNetworking.upload(AppData.url + "gcl_post_attedanceGeofence")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_attedanceGeofence/PostFormData")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Longitude", longt)
                 .addMultipartParameter("Latitude", lat)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -723,8 +727,14 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
                     public void onError(ANError error) {
                         // handle error
                         pd.dismiss();
-                        Toast.makeText(GeoFenceAttendanceWithOutLocActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(GeoFenceAttendanceWithOutLocActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(GeoFenceAttendanceWithOutLocActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(GeoFenceAttendanceWithOutLocActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -734,7 +744,7 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
         pd.setMessage("Loading...");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppData.url + "gcl_post_odometer/OdometerSaveWithApproval")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_odometer/OdometerSaveWithApproval")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", reading)
                 .addMultipartParameter("Longitude", longt)
@@ -743,6 +753,7 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
                 .addMultipartParameter("Remarks", "1")
                 .addMultipartParameter("ApprovalStatus", "1")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -789,7 +800,8 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
         pd.setMessage("Loading...");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppData.url + "gcl_post_odometer/OdometerSaveWithApproval")
+        //AndroidNetworking.upload(AppData.url + "gcl_post_odometer/OdometerSaveWithApproval")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_odometer/OdometerSaveWithApproval")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", reading)
                 .addMultipartParameter("Longitude", longt)
@@ -798,6 +810,7 @@ public class GeoFenceAttendanceWithOutLocActivity extends AppCompatActivity impl
                 .addMultipartParameter("Remarks", "2")
                 .addMultipartParameter("ApprovalStatus", "1")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
