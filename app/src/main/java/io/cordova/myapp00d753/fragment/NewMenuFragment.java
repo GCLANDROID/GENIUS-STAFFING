@@ -328,8 +328,8 @@ public class NewMenuFragment extends Fragment {
     }
 
     public void getPFURL() {
-        String surl = AppData.url+"get_PFManagementTripleA?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode();
-        //String surl = AppData.newv2url+"get_PFManagementTripleA/get?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"get_PFManagementTripleA?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"get_PFManagementTripleA/get?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode();
 
         Log.d("inputLogin", surl);
 
@@ -1130,8 +1130,8 @@ public class NewMenuFragment extends Fragment {
         pd.show();
         AndroidNetworking.post(AppData.NEED_TO_ACT)
                 .addJSONObjectBody(objNeedToAct)
-                .addHeaders("SecurityKey", "gStbCQYjYBDCQ4fkGoQSUj7LYe8uVdZ1")
-                //.addHeaders("Authorization", "Bearer " + pref.getAccessToken())
+                //.addHeaders("SecurityKey", "gStbCQYjYBDCQ4fkGoQSUj7LYe8uVdZ1")
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()

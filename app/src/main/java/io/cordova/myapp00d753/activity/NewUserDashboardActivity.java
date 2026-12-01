@@ -32,10 +32,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
+import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.androidnetworking.AndroidNetworking;
 import com.androidnetworking.common.Priority;
 import com.androidnetworking.error.ANError;
@@ -48,6 +51,8 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.attendance.AttenDanceDashboardActivity;
@@ -155,7 +160,8 @@ public class NewUserDashboardActivity extends AppCompatActivity {
     }
 
     public void getFeedbackChecking() {
-        String surl = AppData.url+"gel_EmployeeFeedbackStatus?MasterID="+pref.getMasterId()+"&Operation=1&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"gel_EmployeeFeedbackStatus?MasterID="+pref.getMasterId()+"&Operation=1&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"gel_EmployeeFeedbackStatus/get?MasterID="+pref.getMasterId()+"&Operation=1&SecurityCode="+pref.getSecurityCode();
         Log.d("inputLogin", surl);
         final ProgressDialog pd=new ProgressDialog(NewUserDashboardActivity.this);
         pd.setMessage("Loading.....");
@@ -202,7 +208,12 @@ public class NewUserDashboardActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
@@ -259,7 +270,8 @@ public class NewUserDashboardActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
         pd.show();
-        String surl = AppData.url+"gcl_GeniusSpocList?ID="+pref.getEmpId()+"&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"gcl_GeniusSpocList?ID="+pref.getEmpId()+"&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"gcl_GeniusSpocList/get?ID="+pref.getEmpId()+"&SecurityCode="+pref.getSecurityCode();
         Log.d("input",surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -310,7 +322,12 @@ public class NewUserDashboardActivity extends AppCompatActivity {
                 Log.e("ert",error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
@@ -320,7 +337,8 @@ public class NewUserDashboardActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
         pd.show();
-        String surl = AppData.url+"get_EmployeePFTrustAck?EmployeeID="+pref.getEmpId()+"&Operation=1&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"get_EmployeePFTrustAck?EmployeeID="+pref.getEmpId()+"&Operation=1&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"get_EmployeePFTrustAck/get?EmployeeID="+pref.getEmpId()+"&Operation=1&SecurityCode="+pref.getSecurityCode();
         Log.d("input",surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -365,7 +383,12 @@ public class NewUserDashboardActivity extends AppCompatActivity {
                 Log.e("ert",error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
@@ -397,7 +420,8 @@ public class NewUserDashboardActivity extends AppCompatActivity {
         pd.setMessage("Loading..");
         pd.setCancelable(false);
         pd.show();
-        String surl = AppData.url+"get_EmployeePFTrustAck?EmployeeID="+pref.getEmpId()+"&Operation=2&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"get_EmployeePFTrustAck?EmployeeID="+pref.getEmpId()+"&Operation=2&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"get_EmployeePFTrustAck/get?EmployeeID="+pref.getEmpId()+"&Operation=2&SecurityCode="+pref.getSecurityCode();
         Log.d("input",surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -437,7 +461,12 @@ public class NewUserDashboardActivity extends AppCompatActivity {
                 Log.e("ert",error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
@@ -505,7 +534,8 @@ public class NewUserDashboardActivity extends AppCompatActivity {
     }
 
     public void getPFURL() {
-        String surl = AppData.url+"get_PFManagementTripleA?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"get_PFManagementTripleA?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"get_PFManagementTripleA/get?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode();
         Log.d("inputLogin", surl);
 
         final ProgressDialog pd=new ProgressDialog(NewUserDashboardActivity.this);
@@ -554,7 +584,12 @@ public class NewUserDashboardActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
