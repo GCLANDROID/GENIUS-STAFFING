@@ -21,6 +21,7 @@ import android.widget.DatePicker;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -39,12 +40,15 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.SuperVisiorDashBoardActivity;
 import io.cordova.myapp00d753.adapter.ODOMeterApprovalAdapter;
 import io.cordova.myapp00d753.databinding.ActivityOdometerApprvalBinding;
 import io.cordova.myapp00d753.module.ODOMeterApprovalModule;
+import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.Pref;
 
@@ -196,7 +200,8 @@ public class ODOmeterApprvalActivity extends AppCompatActivity {
         binding.llLoader.setVisibility(View.VISIBLE);
         binding.llMain.setVisibility(View.GONE);
         binding.llNoData.setVisibility(View.GONE);
-        String surl = AppData.url +"Leave/Odometerapprovaldata?CompanyID=aaa&ApproverID="+pref.getEmpId()+"&Startdate="+startDate+"&Enddate="+endDate+"&SecurityCode=0000";
+        //String surl = AppData.url +"Leave/Odometerapprovaldata?CompanyID=aaa&ApproverID="+pref.getEmpId()+"&Startdate="+startDate+"&Enddate="+endDate+"&SecurityCode=0000";
+        String surl = AppData.newv2url +"Leave/Odometerapprovaldata?CompanyID=aaa&ApproverID="+pref.getEmpId()+"&Startdate="+startDate+"&Enddate="+endDate+"&SecurityCode=0000";
         Log.d("inputLeaveBlanace", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -270,10 +275,16 @@ public class ODOmeterApprvalActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(ODOmeterApprvalActivity.this);
-        requestQueue.add(stringRequest);
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
+        /*RequestQueue requestQueue = Volley.newRequestQueue(ODOmeterApprvalActivity.this);
+        requestQueue.add(stringRequest);*/
 
     }
     private void setAdapter(){
