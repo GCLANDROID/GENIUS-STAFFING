@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
@@ -44,10 +45,12 @@ import java.util.ArrayList;
 import java.util.Calendar;
 
 import io.cordova.myapp00d753.R;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.adapter.LeaveDetailsAdapter;
 import io.cordova.myapp00d753.module.LeaveDetailsModel;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.Pref;
+import io.cordova.myapp00d753.utility.ShowDialog;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -71,8 +74,8 @@ public class DetailsFragment extends Fragment {
         // Inflate the layout for this fragment
         v = inflater.inflate(R.layout.fragment_details, container, false);
         initView();
-        getItem();
-      /*  JSONObject obj=new JSONObject();
+        //getItem();
+        JSONObject obj=new JSONObject();
         try {
             obj.put("CompanyID",pref.getEmpClintId());
             obj.put("EmployeeID",pref.getEmpId());
@@ -82,7 +85,7 @@ public class DetailsFragment extends Fragment {
             getItem(obj);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
+        }
         onClick();
 
         return v;
@@ -126,8 +129,8 @@ public class DetailsFragment extends Fragment {
             public void onClick(View v) {
                 if (!startDate.equals("")) {
                     if (!endDate.equals("")) {
-                        getItem();
-                       /* JSONObject obj=new JSONObject();
+                        //getItem();
+                        JSONObject obj=new JSONObject();
                         try {
                             obj.put("CompanyID",pref.getEmpClintId());
                             obj.put("EmployeeID",pref.getEmpId());
@@ -137,7 +140,7 @@ public class DetailsFragment extends Fragment {
                             getItem(obj);
                         } catch (JSONException e) {
                             e.printStackTrace();
-                        }*/
+                        }
                     } else {
                         Toast.makeText(getContext(), "Please select End Date", Toast.LENGTH_LONG).show();
                     }
@@ -353,10 +356,12 @@ public class DetailsFragment extends Fragment {
         final ProgressDialog pg = new ProgressDialog(getContext());
         pg.setMessage("Loading..");
         pg.setCancelable(false);
-        AndroidNetworking.upload(AppData.url + "Leave/LeaveAppDelete")
+        //AndroidNetworking.upload(AppData.url + "Leave/LeaveAppDelete")
+        AndroidNetworking.upload(AppData.newv2url + "Leave/LeaveAppDelete")
                 .addMultipartParameter("CompanyID", pref.getEmpClintId())
                 .addMultipartParameter("ApplicationMID", mid)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -364,35 +369,47 @@ public class DetailsFragment extends Fragment {
                     @Override
                     public void onProgress(long bytesUploaded, long totalBytes) {
                         pg.show();
-
                     }
                 })
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
                     public void onResponse(JSONObject response) {
-
                         pg.dismiss();
                         JSONObject job = response;
                         boolean responseStatus = job.optBoolean("responseStatus");
                         if (responseStatus) {
-                            successAlert();
-                        } else {
-
-                        }
-
-
-                        // boolean _status = job1.getBoolean("status");
-
-
-                        // do anything with response
+                            //successAlert();
+                            ShowDialog.showSuccessDialog(getActivity(), "Leave has been deleted successfully", new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    JSONObject obj=new JSONObject();
+                                    try {
+                                        obj.put("CompanyID",pref.getEmpClintId());
+                                        obj.put("EmployeeID",pref.getEmpId());
+                                        obj.put( "StartDate",startDate);
+                                        obj.put("EndDate",endDate);
+                                        obj.put("SecurityCode",pref.getSecurityCode());
+                                        getItem(obj);
+                                    } catch (JSONException e) {
+                                        e.printStackTrace();
+                                    }
+                                }
+                            });
+                        } else {}
                     }
 
                     @Override
                     public void onError(ANError error) {
                         // handle error
                         pg.dismiss();
-                        Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(getActivity(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -413,9 +430,9 @@ public class DetailsFragment extends Fragment {
             @Override
             public void onClick(View view) {
                 alerDialog1.dismiss();
-                getItem();
+                //getItem();
 
-               /* JSONObject obj=new JSONObject();
+                JSONObject obj=new JSONObject();
                 try {
                     obj.put("CompanyID",pref.getEmpClintId());
                     obj.put("EmployeeID",pref.getEmpId());
@@ -425,7 +442,7 @@ public class DetailsFragment extends Fragment {
                     getItem(obj);
                 } catch (JSONException e) {
                     e.printStackTrace();
-                }*/
+                }
 
 
             }
