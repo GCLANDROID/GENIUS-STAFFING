@@ -91,6 +91,7 @@ import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.FindDocumentInformation;
 import io.cordova.myapp00d753.utility.Pref;
 import io.cordova.myapp00d753.utility.RealPathUtil;
+import io.cordova.myapp00d753.utility.ShowDialog;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
@@ -171,23 +172,23 @@ public class NewClaimActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_new_claim);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
-                WindowManager.LayoutParams.FLAG_SECURE);
+        /*getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE);*/
         initialize();
 
         //TODO: new api
-        /*JSONObject obj1=new JSONObject();
+        JSONObject obj1=new JSONObject();
         try {
-            obj1.put("ddltype", "16");
-            obj1.put("id1",pref.getEmpConId());
-            obj1.put("id2",pref.getEmpClintId());
-            obj1.put("id3","0");
+            obj1.put("DDL_Type", "16");
+            obj1.put("ID1",pref.getEmpConId());
+            obj1.put("ID2",pref.getEmpClintId());
+            obj1.put("ID3","0");
             obj1.put("SecurityCode",pref.getSecurityCode());
             setHideItem(obj1);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
-        setHideItem();
+        }
+        //setHideItem();
         onClick();
     }
 
@@ -531,25 +532,25 @@ public class NewClaimActivity extends AppCompatActivity {
                         if (etDescription.getText().toString().length() > 0) {
                             if (etAmount.getText().toString().length() > 0) {
                                 if (flag == 1) {
-                                    postoneimage();
+                                    //postoneimage();
                                     //TODO: new api
-                                    //postOneImage();
+                                    postOneImage();
                                 } else if (flag == 2) {
-                                    posttwoimage();
+                                    //posttwoimage();
                                     //TODO: new api
-                                    //postTwoImage();
+                                    postTwoImage();
                                 } else if (flag == 3) {
-                                    postthreeimage();
+                                    //postthreeimage();
                                     //TODO: new api
-                                    //postThreeImage();
+                                    postThreeImage();
                                 } else if (flag == 4) {
-                                    postfourimage();
+                                    //postfourimage();
                                     //TODO: new api
-                                    //postFourImage();
+                                    postFourImage();
                                 } else if (flag == 5) {
-                                    postfiveimage();
+                                    //postfiveimage();
                                     //TODO: new api
-                                    //postFiveImage();
+                                    postFiveImage();
                                 }
                             } else {
                                 Toast.makeText(getApplicationContext(), "Please enter Claim Amount", Toast.LENGTH_LONG).show();
@@ -593,14 +594,30 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "POST_FOUR_IMAGES: " + response.toString(4));
                             JSONObject job1 = response;
+                            /*String Response_Code = job1.optString("responseCode");
+                            String Response_Message = job1.optString("responseText");
+                            boolean responseStatus = job1.optBoolean("responseStatus");*/
                             String Response_Code = job1.optString("Response_Code");
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
-                                String Response_Data = job1.optString("Response_Data");
-                                successAlert(Response_Message);
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -609,8 +626,14 @@ public class NewClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "POST_FOUR_IMAGES_error: " + anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(NewClaimActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(NewClaimActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -640,14 +663,30 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "POST_FOUR_IMAGES: " + response.toString(4));
                             JSONObject job1 = response;
+                            /*String Response_Code = job1.optString("responseCode");
+                            String Response_Message = job1.optString("responseText");
+                            boolean responseStatus = job1.optBoolean("responseStatus");*/
                             String Response_Code = job1.optString("Response_Code");
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
-                                String Response_Data = job1.optString("Response_Data");
-                                successAlert(Response_Message);
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -656,8 +695,14 @@ public class NewClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "POST_FOUR_IMAGES_error: " + anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(NewClaimActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(NewClaimActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -686,14 +731,30 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "POST_THREE_IMAGE: " + response.toString(4));
                             JSONObject job1 = response;
+                            /*String Response_Code = job1.optString("responseCode");
+                            String Response_Message = job1.optString("responseText");
+                            boolean responseStatus = job1.optBoolean("responseStatus");*/
                             String Response_Code = job1.optString("Response_Code");
                             String Response_Message = job1.optString("Response_Message");
-                            if (Response_Code.equals("101")) {
-                                String Response_Data = job1.optString("Response_Data");
-                                successAlert(Response_Message);
+                            if (Response_Message.equals("101")) {
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -702,8 +763,14 @@ public class NewClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "POST_THREE_IMAGE_error: " + anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(NewClaimActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(NewClaimActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -731,14 +798,27 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "POST_TWO_IMAGES: " + response.toString(4));
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
-                                String Response_Data = job1.optString("Response_Data");
-                                successAlert(Response_Message);
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -747,8 +827,14 @@ public class NewClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "POST_TWO_IMAGES_error: " + anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(NewClaimActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(NewClaimActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -786,14 +872,27 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "POST_ONE_IMAGE: " + response.toString(4));
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
-                                String Response_Data = job1.optString("Response_Data");
-                                successAlert(Response_Message);
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -802,8 +901,14 @@ public class NewClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "POST_ONE_IMAGE: " + anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(NewClaimActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(NewClaimActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -838,42 +943,18 @@ public class NewClaimActivity extends AppCompatActivity {
                                     String value = obj.optString("value");
                                     Log.d(TAG, "comvalue: " + value);
                                 }
-                                //setComponenetItem();
 
-                                /*JSONObject obj1=new JSONObject();
+                                JSONObject obj1 = new JSONObject();
                                 try {
                                     obj1.put("DDL_Type", "450");
-                                    obj1.put("ID1",pref.getMasterId());
-                                    obj1.put("SecurityCode",pref.getSecurityCode());
+                                    obj1.put("ID1", pref.getMasterId());
+                                    obj1.put("SecurityCode", pref.getSecurityCode());
                                     setComponentItem_NEW(obj1);
                                 } catch (JSONException e) {
                                     e.printStackTrace();
-                                }*/
-
-                                /*JSONObject obj1=new JSONObject();
-                                try {
-                                    obj1.put("ddltype", "160");
-                                    obj1.put("id1",pref.getEmpConId());
-                                    obj1.put("id2",pref.getEmpClintId());
-                                    obj1.put("id3",0);
-                                    obj1.put("SecurityCode",pref.getSecurityCode());
-                                    setComponenetItem(obj1);
-                                } catch (JSONException e) {
-                                    e.printStackTrace();
-                                }*/
+                                }
                             } else {
                                 hideAlert();
-                                /*JSONObject obj1=new JSONObject();
-                                try {
-                                    obj1.put("ddltype", "160");
-                                    obj1.put("id1",pref.getEmpConId());
-                                    obj1.put("id2",pref.getEmpClintId());
-                                    obj1.put("id3",0);
-                                    obj1.put("SecurityCode",pref.getSecurityCode());
-                                    setComponenetItem(obj1);
-                                } catch (JSONException e) {
-                                    e.printStackTrace();
-                                }*/
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -1467,13 +1548,14 @@ public class NewClaimActivity extends AppCompatActivity {
                                     .compressToFile(file);
                             //  Log.d(TAG, "filePath=" + filePath);
                         }
-                        imageStream = getContentResolver().openInputStream(uri);
+                        /*imageStream = getContentResolver().openInputStream(uri);
                         Bitmap bm = cropToSquare(BitmapFactory.decodeStream(imageStream));
                         ByteArrayOutputStream baos = new ByteArrayOutputStream();
                         bm.compress(Bitmap.CompressFormat.PNG, 10, baos); //bm is the bitmap object
                         byte[] b = baos.toByteArray();
                         encodedImage = Base64.encodeToString(b, Base64.DEFAULT);
-                        imgGalleryOne.setImageBitmap(bm);
+                        imgGalleryOne.setImageBitmap(bm);*/
+                        imgGalleryOne.setImageURI(uri);
 
                         galleryflagone = "1";
                     } catch (Exception e) {
@@ -1499,13 +1581,14 @@ public class NewClaimActivity extends AppCompatActivity {
                                     .setMaxHeight(300)
                                     .compressToFile(file);
                         }
-                        imageStream = getContentResolver().openInputStream(uri);
+                        /*imageStream = getContentResolver().openInputStream(uri);
                         Bitmap bm = cropToSquare(BitmapFactory.decodeStream(imageStream));
                         ByteArrayOutputStream baos = new ByteArrayOutputStream();
                         bm.compress(Bitmap.CompressFormat.PNG, 10, baos); //bm is the bitmap object
                         byte[] b = baos.toByteArray();
                         encodedImage = Base64.encodeToString(b, Base64.DEFAULT);
-                        imgGalleryTwo.setImageBitmap(bm);
+                        imgGalleryTwo.setImageBitmap(bm);*/
+                        imgGalleryTwo.setImageURI(uri);
 
                         galleryflagtwo = "1";
                     } catch (Exception e) {
@@ -2117,10 +2200,22 @@ public class NewClaimActivity extends AppCompatActivity {
     public void uploadMultipart() {
         //getting name for the pdf
         //getting the actual path of the pdf
+        Log.e(TAG, "uploadMultipart: \nAEMEmployeeID:" + pref.getEmpId()
+                + "\nAEMComponentID:" + componentId
+                + "\nDescription:" + description
+                + "\nReimbursementAmount:" + amount
+                + "\nYear:" + year
+                + "\nMonth:" + month
+                + "\nSecurityCode:" + securitycode
+                + "\nConveyanceTypeId:" + componentId
+                + "\nLocationTypeID:0"
+                + "\nReimbursementDate:0"
+                + "\nSingleFile:File"
+        );
         //TODO: new api
-/*        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_BY_COMPONENT)
                 .addMultipartParameter("AEMEmployeeID",pref.getEmpId())
-                .addMultipartParameter("AEMComponentID", comeid)
+                .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
                 .addMultipartParameter("ReimbursementAmount", amount)
                 .addMultipartParameter("Year", year)
@@ -2152,32 +2247,26 @@ public class NewClaimActivity extends AppCompatActivity {
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
                                 String Response_Data = job1.optString("Response_Data");
-                                successAlert(Response_Message);
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
                             Toast.makeText(NewClaimActivity.this, "Something went to wrong", Toast.LENGTH_SHORT).show();
                         }
-
-
-
-
-                        *//*JSONObject job1 = response;
-                        Log.e("response12", "@@@@@@" + job1);
-                        String responseText = job1.optString("responseText");
-                        boolean responseStatus = job1.optBoolean("responseStatus");
-
-                        if (responseStatus) {
-
-                            successAlert(responseText);
-
-                        } else {
-
-                            Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
-
-                        }*//*
-
-
                         // boolean _status = job1.getBoolean("status");
 
                     }
@@ -2185,12 +2274,13 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onError(ANError error) {
                         // handle error
+                        progressDialog.dismiss();
                         Log.e("errt", String.valueOf(error));
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });*/
+                });
 
-        Log.e(TAG, "uploadMultipart: \nAEMEmployeeID:" + pref.getEmpId()
+        /*Log.e(TAG, "uploadMultipart: \nAEMEmployeeID:" + pref.getEmpId()
                 + "\nAEMComponentID:" + componentId
                 + "\nDescription:" + description
                 + "\nReimbursementAmount:" + amount
@@ -2201,9 +2291,9 @@ public class NewClaimActivity extends AppCompatActivity {
                 + "\nLocationTypeID:0"
                 + "\nReimbursementDate:0"
                 + "\nSingleFile:File"
-        );
+        );*/
 
-        AndroidNetworking.upload(UPLOAD_URL)
+        /*AndroidNetworking.upload(UPLOAD_URL)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -2261,7 +2351,7 @@ public class NewClaimActivity extends AppCompatActivity {
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
                 });
-
+*/
 
     }
 
@@ -2284,6 +2374,7 @@ public class NewClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("LocationTypeID", "0")
                 .addMultipartParameter("ReimbursementDate", "0")
                 .addMultipartFile("SingleFile", pdfFile)
+                .addMultipartFile("file", compressedImageFile)
                 .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .setPercentageThresholdForCancelling(60)
                 .setTag("uploadTest")
@@ -2293,8 +2384,6 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onProgress(long bytesUploaded, long totalBytes) {
                         progressDialog.show();
-
-
                     }
                 })
                 .getAsJSONObject(new JSONObjectRequestListener() {
@@ -2308,8 +2397,21 @@ public class NewClaimActivity extends AppCompatActivity {
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
                                 String Response_Data = job1.optString("Response_Data");
-                                //TODO: new api
-                                postOneImage();
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
+                            } else {
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -2320,6 +2422,7 @@ public class NewClaimActivity extends AppCompatActivity {
                     @Override
                     public void onError(ANError error) {
                         // handle error
+                        progressDialog.dismiss();
                         Log.e(TAG, "MULTIPART_WITH_FILE_error: " + error.getErrorBody());
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
@@ -2406,6 +2509,8 @@ public class NewClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("LocationTypeID", "0")
                 .addMultipartParameter("ReimbursementDate", "0")
                 .addMultipartFile("SingleFile", pdfFile)
+                .addMultipartFile("file", compressedImageFile)
+                .addMultipartFile("fil1", compressedImageFile2)
                 .setPercentageThresholdForCancelling(60)
                 .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .setTag("uploadTest")
@@ -2430,18 +2535,31 @@ public class NewClaimActivity extends AppCompatActivity {
                                 String Response_Data = job1.optString("Response_Data");
                                 //JSONArray jsonArray = new JSONArray(Response_Data);
                                 //TODO: api new
-                                postOneImage();
+                                ShowDialog.showSuccessDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(NewClaimActivity.this, ClaimReportActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                });
                             } else {
-                                Toast.makeText(getApplicationContext(), Response_Message, Toast.LENGTH_LONG).show();
+                                ShowDialog.showAlertDialog(NewClaimActivity.this, Response_Message, new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+
+                                    }
+                                });
                             }
                         } catch (JSONException e) {
-                            throw new RuntimeException(e);
+                           e.printStackTrace();
                         }
                     }
 
                     @Override
                     public void onError(ANError error) {
                         // handle error
+                        progressDialog.dismiss();
                         Log.e(TAG, "MULTIPART_WITH_TWO_FILE_error: " + error.getErrorBody());
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
@@ -2594,20 +2712,20 @@ public class NewClaimActivity extends AppCompatActivity {
     }
 
     private void attachFileAPI() {
-        if (pdfflag == 1) {
-            uploadMultipart();
-        } else if (pdfflag == 1 && galleryflagone.equals("1")) {
-            uploadMultipartwithfile();
-        } else if (pdfflag == 1 && galleryflagone.equals("1") && galleryflagtwo.equals("1")) {
+        if (pdfflag == 1 && galleryflagone.equals("1") && galleryflagtwo.equals("1")) {
             uploadMultipartwithTwofile();
+        }  else if (pdfflag == 1 && galleryflagone.equals("1")) {
+            uploadMultipartwithfile();
+        } else if (pdfflag == 1) {
+            uploadMultipart();
         } else if (galleryflagone.equals("1")) {
-            postoneimage();
+            //postoneimage();
             //TODO: new api
-            //postOneImage();
+            postOneImage();
         } else if (galleryflagtwo.equals("1")) {
-            posttwoimage();
+            //posttwoimage();
             //TODO: new api
-            //postTwoImage();
+            postTwoImage();
         } else {
             Toast.makeText(NewClaimActivity.this, "Please Attach Your Reimbursement File", Toast.LENGTH_LONG).show();
         }
