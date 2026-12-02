@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AlertDialog;
@@ -55,6 +56,8 @@ import java.util.Date;
 import java.util.Locale;
 
 import io.cordova.myapp00d753.R;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
+import io.cordova.myapp00d753.activity.attendance.MetsoAttendanceActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.ApproverAutoCompleteAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.ComponentSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.model.ApproverModel;
@@ -212,8 +215,8 @@ public class LeaveAdjustmentFragment extends Fragment {
         int monthNumber = Calendar.getInstance().get(Calendar.MONTH);
         int m = Calendar.getInstance().get(Calendar.MONTH) + 1;
         month = String.valueOf(m);
-        getOtherApplicationComponentItem();
-       /* JSONObject obj=new JSONObject();
+        //getOtherApplicationComponentItem();
+        JSONObject obj=new JSONObject();
         try {
             obj.put("p_companyid", pref.getEmpClintId());
             obj.put("p_mode","");
@@ -221,7 +224,7 @@ public class LeaveAdjustmentFragment extends Fragment {
             getOtherApplicationComponentItem(obj);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
+        }
         spMonth.setSelection(monthNumber);
     }
 
@@ -229,9 +232,10 @@ public class LeaveAdjustmentFragment extends Fragment {
         final ProgressDialog pd = new ProgressDialog(getContext());
         pd.setMessage("Loading.....");
         pd.show();
-        AndroidNetworking.get(AppData.url + "gcl_get_finyear/Get_FinYear")
+        AndroidNetworking.get(AppData.newv2url + "gcl_get_finyear/Get_FinYear")
                 .addQueryParameter("ClientID", pref.getEmpClintId())
                 .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
@@ -263,6 +267,7 @@ public class LeaveAdjustmentFragment extends Fragment {
                     public void onError(ANError anError) {
                         pd.dismiss();
                         Log.e(TAG, "Financial_Year: "+anError.getErrorBody());
+
                     }
                 });
     }
@@ -333,8 +338,8 @@ public class LeaveAdjustmentFragment extends Fragment {
                                 JSONArray jsonArray = new JSONArray(Response_Data);
                                 for (int i = 0; i < jsonArray.length(); i++) {
                                     JSONObject obj = jsonArray.optJSONObject(i);
-                                    String AdjusmentName = obj.optString("AdjusmentName");
-                                    String Aid = obj.optString("Aid");
+                                    String AdjusmentName = obj.optString("ADJUSTMENTNAME");
+                                    String Aid = obj.optString("aid");
                                     otApplicationComponentList.add(AdjusmentName);
                                     SpineerItemModel itemModule = new SpineerItemModel(AdjusmentName, Aid);
                                     otApplicationComponentModuleList.add(itemModule);
@@ -342,7 +347,7 @@ public class LeaveAdjustmentFragment extends Fragment {
                             } else {
 
                             }
-                        } catch (JSONException e) {
+                        } catch (Exception e) {
                             e.printStackTrace();
                             Toast.makeText(getContext(), "Something went to wrong", Toast.LENGTH_SHORT).show();
                         }
@@ -352,6 +357,12 @@ public class LeaveAdjustmentFragment extends Fragment {
                     public void onError(ANError anError) {
                         pd.dismiss();
                         Log.e(TAG, "OD_AND_OT_OTHER_error: "+anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -760,7 +771,8 @@ public class LeaveAdjustmentFragment extends Fragment {
                     }
                 });*/
 
-        AndroidNetworking.upload(AppData.url + "Post_EmployeeOTandODAdjustment")
+        //AndroidNetworking.upload(AppData.url + "Post_EmployeeOTandODAdjustment")
+        AndroidNetworking.upload(AppData.newv2url + "Post_EmployeeOTandODAdjustment/PostFormData")
                 .addMultipartParameter("CompanyID", pref.getEmpClintId())
                 .addMultipartParameter("EmployeeID", pref.getEmpId())
                 .addMultipartParameter("YearId", "19")
@@ -815,8 +827,14 @@ public class LeaveAdjustmentFragment extends Fragment {
                     public void onError(ANError error) {
                         // handle error
                         pd.dismiss();
-                        Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -827,7 +845,7 @@ public class LeaveAdjustmentFragment extends Fragment {
         pd.setCancelable(false);
         pd.show();
 
-        AndroidNetworking.upload(AppData.url + "Post_EmployeeOTandODAdjustment")
+        AndroidNetworking.upload(AppData.newv2url + "Post_EmployeeOTandODAdjustment/PostFormData")
                 .addMultipartParameter("CompanyID", pref.getEmpClintId())
                 .addMultipartParameter("EmployeeID", pref.getEmpId())
                 .addMultipartParameter("YearId", "19")
@@ -847,6 +865,7 @@ public class LeaveAdjustmentFragment extends Fragment {
                 .addMultipartParameter("refdate", effectiveDate + " 00:00:00.000")
                 .addMultipartParameter("LtMin", "0")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -869,11 +888,7 @@ public class LeaveAdjustmentFragment extends Fragment {
                         } else {
                             Toast.makeText(getContext(), "False", Toast.LENGTH_LONG).show();
                         }
-
-
                         // boolean _status = job1.getBoolean("status");
-
-
                         // do anything with response
                     }
 
@@ -881,8 +896,14 @@ public class LeaveAdjustmentFragment extends Fragment {
                     public void onError(ANError error) {
                         // handle error
                         pd.dismiss();
-                        Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -915,7 +936,8 @@ public class LeaveAdjustmentFragment extends Fragment {
                 +"\nLtMin:0"
                 +"\nSecurityCode:"+pref.getSecurityCode());
 
-        AndroidNetworking.upload(AppData.url + "Post_EmployeeOTandODAdjustment")
+        //AndroidNetworking.upload(AppData.url + "Post_EmployeeOTandODAdjustment")
+        AndroidNetworking.upload(AppData.newv2url + "Post_EmployeeOTandODAdjustment/PostFormData")
                 .addMultipartParameter("CompanyID", pref.getEmpClintId())
                 .addMultipartParameter("EmployeeID", pref.getEmpId())
                 .addMultipartParameter("YearId", financialYearID)
@@ -936,6 +958,7 @@ public class LeaveAdjustmentFragment extends Fragment {
                 .addMultipartParameter("refdate", startDate + " 00:00:00.000")
                 .addMultipartParameter("LtMin", "0")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -959,11 +982,7 @@ public class LeaveAdjustmentFragment extends Fragment {
                         } else {
                             Toast.makeText(getContext(), responseText, Toast.LENGTH_LONG).show();
                         }
-
-
                         // boolean _status = job1.getBoolean("status");
-
-
                         // do anything with response
                     }
 
@@ -971,7 +990,14 @@ public class LeaveAdjustmentFragment extends Fragment {
                     public void onError(ANError error) {
                         // handle error
                         pd.dismiss();
-                        Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -1054,10 +1080,11 @@ public class LeaveAdjustmentFragment extends Fragment {
         progressDialog.setMessage("Loading");
         progressDialog.setCancelable(false);
         progressDialog.show();
-        AndroidNetworking.get(AppData.url + "Leave/Get_MetsoAttendanceData")
+        AndroidNetworking.get(AppData.newv2url + "Leave/Get_MetsoAttendanceData")
                 .addQueryParameter("Mode", "3")
                 .addQueryParameter("CompanyID", pref.getEmpClintId())
                 .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
@@ -1102,7 +1129,8 @@ public class LeaveAdjustmentFragment extends Fragment {
         progressDialog.setMessage("Loading");
         progressDialog.setCancelable(false);
         progressDialog.show();
-        AndroidNetworking.get(AppData.url + "Leave/adjustmenview")
+        //AndroidNetworking.get(AppData.url + "Leave/adjustmenview")
+        AndroidNetworking.get(AppData.newv2url + "Leave/adjustmenview")
                 .addQueryParameter("CompanyID", pref.getEmpClintId())
                 .addQueryParameter("EmployeeID", pref.getEmpId())
                 .addQueryParameter("YearID", financialYearID)
@@ -1110,6 +1138,7 @@ public class LeaveAdjustmentFragment extends Fragment {
                 .addQueryParameter("FYear", finyr)
                 .addQueryParameter("AppType", "0")
                 .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
@@ -1157,9 +1186,13 @@ public class LeaveAdjustmentFragment extends Fragment {
                     @Override
                     public void onError(ANError error) {
                         //Handle the error response
-
                         Toast.makeText(getContext(), "Getting Some Error", Toast.LENGTH_SHORT).show();
                         progressDialog.dismiss();
+                        if (error.getErrorCode() == 401){
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
