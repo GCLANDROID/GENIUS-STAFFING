@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -25,12 +26,15 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.adapter.BackLogAdapter;
 import io.cordova.myapp00d753.adapter.InsuranceAdapter;
 import io.cordova.myapp00d753.module.BackLogAttendanceModel;
 import io.cordova.myapp00d753.module.InsuranceModel;
+import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.Pref;
 
@@ -74,7 +78,8 @@ public class InsuranceActivity extends AppCompatActivity {
 
 
     private void getInsuranceData() {
-        String surl = AppData.url + "gcl_EmployeeInsuranceReport?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode() ;
+        //String surl = AppData.url + "gcl_EmployeeInsuranceReport?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode() ;
+        String surl = AppData.newv2url + "gcl_EmployeeInsuranceReport/get?MasterID="+pref.getMasterId()+"&SecurityCode="+pref.getSecurityCode() ;
         Log.d("backlogURL",surl);
         ProgressDialog progressDialog=new ProgressDialog(InsuranceActivity.this);
         progressDialog.setMessage("Loading");
@@ -136,16 +141,28 @@ public class InsuranceActivity extends AppCompatActivity {
                progressDialog.dismiss();
                 Toast.makeText(InsuranceActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(InsuranceActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(InsuranceActivity.this);
+        /*RequestQueue requestQueue = Volley.newRequestQueue(InsuranceActivity.this);
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 100000000,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));*/
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
     }
 }
