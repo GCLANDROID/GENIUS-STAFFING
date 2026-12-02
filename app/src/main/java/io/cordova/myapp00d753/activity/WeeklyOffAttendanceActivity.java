@@ -162,14 +162,15 @@ public class WeeklyOffAttendanceActivity extends AppCompatActivity {
         progressDialog.setMessage("Loading");
         progressDialog.setCancelable(false);
         progressDialog.show();
-        AndroidNetworking.upload(AppData.url + "get_GCLSelfAttendanceWoLeave/WOApplicationSave")
+        AndroidNetworking.upload(AppData.newv2url + "get_GCLSelfAttendanceWoLeave/WOApplicationSave")
                 .addMultipartParameter("Aid", "0")
                 .addMultipartParameter("EmployeeId", pref.getEmpId())
                 .addMultipartParameter("AttType", "WO")
                 .addMultipartParameter("ApprovalStatus", "1")
                 .addMultipartParameter("Operation", "7")
                 .addMultipartParameter("Adate", newdate)
-                .addMultipartParameter("SecurityCode","0000")
+                .addMultipartParameter("SecurityCode",pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -202,8 +203,13 @@ public class WeeklyOffAttendanceActivity extends AppCompatActivity {
                     public void onError(ANError error) {
                         // handle error
                         progressDialog.dismiss();
-                        Toast.makeText(WeeklyOffAttendanceActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        //Toast.makeText(WeeklyOffAttendanceActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(WeeklyOffAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(WeeklyOffAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -248,7 +254,7 @@ public class WeeklyOffAttendanceActivity extends AppCompatActivity {
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent=new Intent(WeeklyOffAttendanceActivity.this,EmployeeDashBoardActivity.class);
+                Intent intent=new Intent(WeeklyOffAttendanceActivity.this, NewLoginTwoActivity.class);
                 startActivity(intent);
                 finish();
                 alerDialog1.dismiss();
