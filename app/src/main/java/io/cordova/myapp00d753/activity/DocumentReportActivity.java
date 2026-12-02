@@ -255,7 +255,7 @@ public class DocumentReportActivity extends AppCompatActivity  {
                 });
     }
 
-    private void getDocListForPending() {
+    /*private void getDocListForPending() {
         String surl = AppData.url+"gcl_DigitalDocument?AEMEmployeeID=" + aempEmployeeid + "&FileName=null&FileType=0&DocumentID=0&ReferenceNo=0&DbOperation=1&SecurityCode=" + pref.getSecurityCode();
         Log.d("manageinput",surl);
         llLoader.setVisibility(View.VISIBLE);
@@ -336,7 +336,7 @@ public class DocumentReportActivity extends AppCompatActivity  {
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
 
-    }
+    }*/
 
     private void getDocListForApproval(JSONObject jsonObject) {
         llLoader.setVisibility(View.VISIBLE);
@@ -401,7 +401,7 @@ public class DocumentReportActivity extends AppCompatActivity  {
                 });
     }
     
-    private void getDocListForApproval() {
+    /*private void getDocListForApproval() {
         String surl = AppData.url+"gcl_DigitalDocument?AEMEmployeeID=" + aempEmployeeid + "&FileName=null&FileType=0&DocumentID=0&ReferenceNo=0&DbOperation=1&SecurityCode=" + pref.getSecurityCode();
         Log.d("manageinput",surl);
         llLoader.setVisibility(View.VISIBLE);
@@ -476,7 +476,7 @@ public class DocumentReportActivity extends AppCompatActivity  {
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
     private void getDocList(JSONObject jsonObject) {
         llLoader.setVisibility(View.VISIBLE);
@@ -538,7 +538,7 @@ public class DocumentReportActivity extends AppCompatActivity  {
                 });
     }
 
-    private void getDocList() {
+    /*private void getDocList() {
         String surl = AppData.url+"gcl_DigitalDocument?AEMEmployeeID=" + aempEmployeeid + "&FileName=null&FileType=0&DocumentID=0&ReferenceNo=0&DbOperation=1&SecurityCode=" + pref.getSecurityCode();
         Log.d("manageinput",surl);
         llLoader.setVisibility(View.VISIBLE);
@@ -618,7 +618,7 @@ public class DocumentReportActivity extends AppCompatActivity  {
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
 
 }
