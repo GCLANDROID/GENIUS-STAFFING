@@ -13,6 +13,7 @@ import android.widget.DatePicker;
 import android.widget.ImageView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -26,6 +27,8 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
@@ -37,6 +40,7 @@ import io.cordova.myapp00d753.databinding.ActivityOdometerReadingReportBinding;
 import io.cordova.myapp00d753.fragment.DetailsFragment;
 import io.cordova.myapp00d753.module.LeaveDetailsModel;
 import io.cordova.myapp00d753.module.ODOMeterReadingModule;
+import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.Pref;
 
@@ -161,7 +165,8 @@ public class ODOMeterReadingReportActivity extends AppCompatActivity {
         binding.llLoader.setVisibility(View.VISIBLE);
         binding.llMain.setVisibility(View.GONE);
         binding.llNoData.setVisibility(View.GONE);
-        String surl = AppData.url +"Leave/Odometerapprovaldata?CompanyID="+pref.getEmpClintId()+"&ApproverID="+pref.getEmpId()+"&Startdate="+startDate+"&Enddate="+endDate+"&SecurityCode=0000";
+        //String surl = AppData.url +"Leave/Odometerapprovaldata?CompanyID="+pref.getEmpClintId()+"&ApproverID="+pref.getEmpId()+"&Startdate="+startDate+"&Enddate="+endDate+"&SecurityCode=0000";
+        String surl = AppData.newv2url +"Leave/Odometerapprovaldata?CompanyID="+pref.getEmpClintId()+"&ApproverID="+pref.getEmpId()+"&Startdate="+startDate+"&Enddate="+endDate+"&SecurityCode=0000";
         Log.d("inputLeaveBlanace", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -237,10 +242,16 @@ public class ODOMeterReadingReportActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(ODOMeterReadingReportActivity.this);
-        requestQueue.add(stringRequest);
+        /*RequestQueue requestQueue = Volley.newRequestQueue(ODOMeterReadingReportActivity.this);
+        requestQueue.add(stringRequest);*/
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
     }
     private void setAdapter(){

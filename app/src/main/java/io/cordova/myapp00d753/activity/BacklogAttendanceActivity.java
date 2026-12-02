@@ -52,6 +52,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import io.cordova.myapp00d753.R;
+import io.cordova.myapp00d753.activity.attendance.MetsoAttendanceActivity;
 import io.cordova.myapp00d753.adapter.BackLogAdapter;
 import io.cordova.myapp00d753.module.BackLogAttendanceModel;
 import io.cordova.myapp00d753.utility.AppData;
@@ -339,6 +340,12 @@ public class BacklogAttendanceActivity extends AppCompatActivity {
                         llLoader.setVisibility(View.VISIBLE);
                         llMain.setVisibility(View.GONE);
                         llNodata.setVisibility(View.GONE);
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(BacklogAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(BacklogAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -507,7 +514,14 @@ public class BacklogAttendanceActivity extends AppCompatActivity {
                     public void onError(ANError anError) {
                         globleProgressDialog.dismiss();
                         Log.e(TAG, "SAVE_REGULARIZATION_error: "+anError.getErrorBody());
-                        Toast.makeText(BacklogAttendanceActivity.this, "Something went to wrong, please try again", Toast.LENGTH_SHORT).show();
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(BacklogAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(BacklogAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(BacklogAttendanceActivity.this, "Something went to wrong, please try again", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 });
     }

@@ -48,6 +48,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -78,12 +79,17 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.LeaveApplicationActivity;
+import io.cordova.myapp00d753.activity.LoginActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.adapter.DayBreakUpAdapter;
 import io.cordova.myapp00d753.adapter.LeaveBalanceDetailsAdapter;
 import io.cordova.myapp00d753.adapter.PreviewAdapter;
+import io.cordova.myapp00d753.bluedart.BlueDartAttenDanceDashboardActivity;
 import io.cordova.myapp00d753.module.CompOffDetailsModel;
 import io.cordova.myapp00d753.module.DayBreakUpModel;
 import io.cordova.myapp00d753.module.LeaveBalanceDetailsModel;
@@ -203,9 +209,9 @@ public class ApplicationFragment extends Fragment {
         llRequested = (LinearLayout) v.findViewById(R.id.llRequested);
         txtFileSelectionPath = (TextView) v.findViewById(R.id.txtFileSelectionPath);
         pref = new Pref(getContext());
-        getApproverOrNot();
+        //getApproverOrNot();
 
-        /*JSONObject obj=new JSONObject();
+        JSONObject obj=new JSONObject();
         try {
             obj.put("CompanyID", pref.getEmpClintId());
             obj.put("EmployeeID",pref.getEmpId());
@@ -213,7 +219,7 @@ public class ApplicationFragment extends Fragment {
             getApproverOrNot(obj);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
+        }
         tvEmpName = (TextView) v.findViewById(R.id.tvEmpName);
 
         tvApproverName = (TextView) v.findViewById(R.id.tvApproverName);
@@ -291,9 +297,9 @@ public class ApplicationFragment extends Fragment {
                     typeId = sep[0];
                     category = sep[1];
                     Log.e(TAG, "typeId: "+typeId );
-                    getLeaveMode();
+                    //getLeaveMode();
 
-                   /* JSONObject obj=new JSONObject();
+                    JSONObject obj=new JSONObject();
                     try {
                         obj.put("CompanyID", pref.getEmpClintId());
                         obj.put("EmployeeID",applicantId);
@@ -302,7 +308,7 @@ public class ApplicationFragment extends Fragment {
                         getLeaveMode(obj);
                     } catch (JSONException e) {
                         e.printStackTrace();
-                    }*/
+                    }
                     //CompanyID=" + pref.getEmpClintId() + "&EmployeeID=" + applicantId + "&&LeaveTypeID=" + typeId + "&SecurityCode=" + pref.getSecurityCode();
                 } else {
                     typeId = "0";
@@ -376,7 +382,7 @@ public class ApplicationFragment extends Fragment {
             public void onClick(View v) {
                 if (dayBreakupListDetails != null) {
                     if (!tvEndDate.getText().toString().equals("")) {
-                        /*JSONObject obj=new JSONObject();
+                        JSONObject obj=new JSONObject();
                         try {
                             obj.put("CompanyID",pref.getEmpClintId());
                             obj.put("EmployeeID",applicantId);
@@ -391,8 +397,8 @@ public class ApplicationFragment extends Fragment {
                             preView(obj);
                         } catch (JSONException e) {
                             e.printStackTrace();
-                        }*/
-                        preView();
+                        }
+                        //preView();
                     }else {
                         Toast.makeText(getContext(),"End date not selected",Toast.LENGTH_LONG).show();
                     }
@@ -420,6 +426,11 @@ public class ApplicationFragment extends Fragment {
 
     private void getLeaveAllDetails(JSONObject jsonObject) {
         Log.e(TAG, "getLeaveAllDetails: INPUT: "+jsonObject);
+        llLoader.setVisibility(View.VISIBLE);
+        llRejected.setEnabled(false);
+        llPending.setEnabled(false);
+        llApproved.setEnabled(false);
+        llRequested.setEnabled(false);
         AndroidNetworking.post(AppData.GET_LEAVE_APPLICATION_DETAILS)
                 .addJSONObjectBody(jsonObject)
                 .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
@@ -430,33 +441,105 @@ public class ApplicationFragment extends Fragment {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
+                            llLoader.setVisibility(View.GONE);
                             Log.e(TAG, "LEAVE_ALL_DETAILS: "+response.toString(4));
                             JSONObject job1 = response;
+                            leaveTypeList.add("Please select");
+                            mLeaveTypeList.add(new SpinnerModel("0", "0"));
                             String Response_Code = job1.optString("Response_Code");
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
-                                String Response_Data = job1.optString("Response_Data");
-                                JSONObject TableObject = new JSONObject(Response_Data);
-                                String Table1=TableObject.optString("Table1");
-                                JSONArray leaveBalanceArray = new JSONArray(Table1);
-                                Log.e(TAG, "Table1 length: "+leaveBalanceArray.length() );
-                                for (int i = 0; i < leaveBalanceArray.length(); i++) {
-                                    Log.e(TAG, "Called: "+i );
-                                    JSONObject balanceObject = leaveBalanceArray.optJSONObject(i);
-                                    final String Code = balanceObject.optString("Code");
-                                    final String Opening = balanceObject.optString("Opening");
-                                    final String LeaveAvailed = balanceObject.optString("LeaveAvailed");
-                                    final String Avaliable = balanceObject.optString("Avaliable");
-                                    String LeaveTypeID = balanceObject.optString("LeaveTypeID");
-                                    typeAvaild.add(LeaveTypeID + "_" + Avaliable);
+                                String responseDataString = response.optString("Response_Data");
+                                JSONObject responseData = new JSONObject(responseDataString);
+                                JSONArray table = responseData.optJSONArray("Table");
+                                // Table1
+                                JSONArray table1 = responseData.getJSONArray("Table1");
+                                // Table2
+                                JSONArray approverNameArray = responseData.getJSONArray("Table2");
+                                // Table3
+                                JSONArray leaveRefArray = responseData.getJSONArray("Table3");
+                                // Table7
+                                JSONArray leaveTypeArray = responseData.getJSONArray("Table7");
 
-                                    LeaveBalanceDetailsModel model = new LeaveBalanceDetailsModel(Code, Opening, LeaveAvailed);
-                                    itemList.add(model);
+                                if (table.length() > 0) {
+                                    for (int i = 0; i < table.length(); i++) {
+                                        JSONObject requestObject = table.optJSONObject(i);
+                                        String Request = requestObject.optString("Request");
+                                        String Approve = requestObject.optString("Approve");
+                                        String Reject = requestObject.optString("Reject");
+                                        String Pending = requestObject.optString("Pending");
+                                        tvRequested.setText(Request);
+                                        tvApporved.setText(Approve);
+                                        tvRejected.setText(Reject);
+                                        tvPending.setText(Pending);
+                                    }
                                 }
 
-                                typeAvailable = typeAvaild.toString().replace("]", "").replace("[", "").replaceAll("\\s+", "");
-                                Log.d("availd", typeAvaild.toString());
-                                setAdapter();
+
+                                if (table1.length() > 0) {
+                                    for (int i = 0; i < table1.length(); i++) {
+                                        JSONObject balanceObject = table1.optJSONObject(i);
+                                        final String Code = balanceObject.optString("Code");
+                                        final String Opening = balanceObject.optString("Opening");
+                                        final String LeaveAvailed = balanceObject.optString("LeaveAvailed");
+                                        final String Avaliable = balanceObject.optString("Avaliable");
+                                        String LeaveTypeID = balanceObject.optString("LeaveTypeID");
+                                        typeAvaild.add(LeaveTypeID + "_" + Avaliable);
+
+                                        LeaveBalanceDetailsModel model = new LeaveBalanceDetailsModel(Code, Opening, Avaliable);
+                                        itemList.add(model);
+                                    }
+                                    typeAvailable = typeAvaild.toString().replace("]", "").replace("[", "").replaceAll("\\s+", "");
+                                    Log.d("availd", typeAvaild.toString());
+                                    setAdapter();
+                                }
+
+                                if (leaveTypeArray != null) {
+                                    for (int i = 0; i < leaveTypeArray.length(); i++) {
+                                        JSONObject typeObject = leaveTypeArray.optJSONObject(i);
+                                        String LeaveTypeID = typeObject.optString("LeaveTypeID");
+                                        final String Name = typeObject.optString("Name");
+                                        leaveTypeList.add(Name);
+
+                                        SpinnerModel spModel = new SpinnerModel(Name, LeaveTypeID);
+                                        mLeaveTypeList.add(spModel);
+                                    }
+
+                                    ArrayAdapter<String> spinnerArrayAdapter = new ArrayAdapter<String>
+                                            (getContext(), android.R.layout.simple_spinner_item,
+                                                    leaveTypeList); //selected item will look like a spinner set from XML
+                                    spinnerArrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                                    spLeaveType.setAdapter(spinnerArrayAdapter);
+                                }
+
+                                for (int i = 0; i < approverNameArray.length(); i++) {
+                                    JSONObject approverObject = approverNameArray.optJSONObject(i);
+                                    final String ApproverName = approverObject.optString("ApproverName");
+                                    tvApproverName.setText(ApproverName);
+                                }
+
+                                refList.clear();
+                                mRefList.clear();
+                                refList.add("Please select");
+                                mRefList.add(new SpinnerModel("0", "0"));
+                                for (int i = 0; i < leaveRefArray.length(); i++) {
+                                    JSONObject refObject = leaveRefArray.optJSONObject(i);
+                                    String ApplicantName = refObject.optString("ApplicantName");
+                                    String ID = refObject.optString("ID");
+                                    refList.add(ApplicantName);
+                                    SpinnerModel spModel = new SpinnerModel(ApplicantName, ID);
+                                    mRefList.add(spModel);
+                                }
+
+                                ArrayAdapter<String> spinnerArrayAdapter1 = new ArrayAdapter<String>
+                                        (getContext(), android.R.layout.simple_spinner_item, refList); //selected item will look like a spinner set from XML
+                                spinnerArrayAdapter1.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                                spRefName.setAdapter(spinnerArrayAdapter1);
+
+                                llRejected.setEnabled(true);
+                                llPending.setEnabled(true);
+                                llApproved.setEnabled(true);
+                                llRequested.setEnabled(true);
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -467,6 +550,18 @@ public class ApplicationFragment extends Fragment {
                     @Override
                     public void onError(ANError anError) {
                         Log.e(TAG, "LEAVE_ALL_DETAILS_error: "+anError.getErrorBody());
+                        llLoader.setVisibility(View.GONE);
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            llRejected.setEnabled(false);
+                            llPending.setEnabled(false);
+                            llApproved.setEnabled(false);
+                            llRequested.setEnabled(false);
+                        }
                     }
                 });
     }
@@ -670,6 +765,7 @@ public class ApplicationFragment extends Fragment {
                             String Response_Code = job1.optString("Response_Code");
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
+                                showApproverDialog();
                                 String Response_Data = job1.optString("Response_Data");
                                 JSONArray jsonArray = new JSONArray(Response_Data);
                                 for (int i = 0; i < jsonArray.length(); i++) {
@@ -683,8 +779,8 @@ public class ApplicationFragment extends Fragment {
                                 ((LeaveApplicationActivity) getContext()).approverVisibility();
                             } else {
                                 applicantId = pref.getEmpId();
-                                getLeaveAllDetails();
-                                /*JSONObject obj=new JSONObject();
+                                //getLeaveAllDetails();
+                                JSONObject obj=new JSONObject();
                                 try {
                                     obj.put("CompanyID", pref.getEmpClintId());
                                     obj.put("EmployeeID",pref.getEmpId());
@@ -693,7 +789,7 @@ public class ApplicationFragment extends Fragment {
                                     getLeaveAllDetails(obj);
                                 } catch (JSONException e) {
                                     e.printStackTrace();
-                                }*/
+                                }
                                 ((LeaveApplicationActivity) getContext()).approverHidden();
                             }
 
@@ -707,6 +803,14 @@ public class ApplicationFragment extends Fragment {
                     public void onError(ANError anError) {
                         Log.e(TAG, "LEAVE_APPLICATION_APPROVER_error: "+anError.getErrorBody());
                         llLoader.setVisibility(View.GONE);
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(getActivity(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -844,6 +948,14 @@ public class ApplicationFragment extends Fragment {
                     public void onError(ANError anError) {
                         llLoader.setVisibility(View.GONE);
                         Log.e(TAG, "GET_LEAVE_MODE_error: "+anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(getActivity(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -1008,22 +1120,23 @@ public class ApplicationFragment extends Fragment {
                                     || pref.getEmpClintId().equals(ClientID.SKF_INDUSTRIAL)){
                                 SKF_ValidationCheck();
                             } else {
-                                validationChecking();
+                                //validationChecking();
+                                JSONObject obj = new JSONObject();
+                                try {
+                                    obj.put("CompanyID", pref.getEmpClintId());
+                                    obj.put("EmployeeID", applicantId);
+                                    obj.put("StartDate", startDate);
+                                    obj.put("EndDate", endDate);
+                                    obj.put("LeaveTypeID", typeId);
+                                    obj.put("LeaveMode", leaveModeId);
+                                    obj.put("SecurityCode", pref.getSecurityCode());
+                                    validationChecking(obj);
+                                } catch (JSONException e) {
+                                    e.printStackTrace();
+                                }
                             }
 
-                            /*JSONObject obj=new JSONObject();
-                            try {
-                                obj.put("CompanyID", pref.getEmpClintId());
-                                obj.put("EmployeeID",applicantId);
-                                obj.put("StartDate",startDate);
-                                obj.put("EndDate",endDate);
-                                obj.put("LeaveTypeID",typeId);
-                                obj.put("LeaveMode",leaveModeId);
-                                obj.put("SecurityCode",pref.getSecurityCode());
-                                validationChecking(obj);
-                            } catch (JSONException e) {
-                                e.printStackTrace();
-                            }*/
+
 
                         }else {
                             showErrorDialog("End date should not before than Start date");
@@ -1044,7 +1157,8 @@ public class ApplicationFragment extends Fragment {
         pd.setCancelable(true);
         pd.show();
 
-        String surl = AppData.url + "Leave/CheckLeaveStartDayStatus_ELCA?CompanyID=" + pref.getEmpClintId() + "&EmployeeID=" + applicantId + "&StartDate=" + startDate + "&EndDate=" + endDate + "&LeaveTypeID=" + typeId + "&LeaveMode=" + leaveModeId + "&SecurityCode=" + pref.getSecurityCode();
+        //String surl = AppData.url + "Leave/CheckLeaveStartDayStatus_ELCA?CompanyID=" + pref.getEmpClintId() + "&EmployeeID=" + applicantId + "&StartDate=" + startDate + "&EndDate=" + endDate + "&LeaveTypeID=" + typeId + "&LeaveMode=" + leaveModeId + "&SecurityCode=" + pref.getSecurityCode();
+        String surl = AppData.newv2url + "Leave/CheckLeaveStartDayStatus_ELCA?CompanyID=" + pref.getEmpClintId() + "&EmployeeID=" + applicantId + "&StartDate=" + startDate + "&EndDate=" + endDate + "&LeaveTypeID=" + typeId + "&LeaveMode=" + leaveModeId + "&SecurityCode=" + pref.getSecurityCode();
         Log.d("validationChecking", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -1100,9 +1214,19 @@ public class ApplicationFragment extends Fragment {
 
                 // Toast.makeText(AttendanceReportActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(getContext(), NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         RequestQueue requestQueue = Volley.newRequestQueue(getContext());
         requestQueue.add(stringRequest);
@@ -1182,7 +1306,17 @@ public class ApplicationFragment extends Fragment {
 
                     applicantId = appid;
                     alert1.dismiss();
-                    getLeaveAllDetails();
+                    //getLeaveAllDetails();
+                    JSONObject obj=new JSONObject();
+                    try {
+                        obj.put("CompanyID", pref.getEmpClintId());
+                        obj.put("EmployeeID",pref.getEmpId());
+                        obj.put("ApproverID",pref.getEmpId());
+                        obj.put("SecurityCode",pref.getSecurityCode());
+                        getLeaveAllDetails(obj);
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                    }
                     tvEmpName.setText("Leave application of " + applicantName);
 
 
@@ -1196,7 +1330,17 @@ public class ApplicationFragment extends Fragment {
             public void onClick(View view) {
                 applicantId = pref.getEmpId();
                 alert1.dismiss();
-                getLeaveAllDetails();
+                //getLeaveAllDetails();
+                JSONObject obj=new JSONObject();
+                try {
+                    obj.put("CompanyID", pref.getEmpClintId());
+                    obj.put("EmployeeID",pref.getEmpId());
+                    obj.put("ApproverID",pref.getEmpId());
+                    obj.put("SecurityCode",pref.getSecurityCode());
+                    getLeaveAllDetails(obj);
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
                 tvEmpName.setText("Leave application of " + pref.getEmpName());
 
             }
@@ -1239,11 +1383,15 @@ public class ApplicationFragment extends Fragment {
                                 if (leaveModeId.equals("0") || leaveModeId.equals("2")) {
                                     dayBreakupListDetails.clear();
                                     showDailyBrkUpDialog();
-                                } else if (leaveModeId.equals("1")){
+                                } else if (leaveModeId.equals("1")) {
 
-                                }else {
+                                } else {
                                     // showCompOffDialog();
                                 }
+                            } else {
+                                endDate = "";
+                                tvEndDate.setText("");
+                                showErrorDialog(Response_Message);
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -1351,8 +1499,8 @@ public class ApplicationFragment extends Fragment {
         LinearLayoutManager layoutManager
                 = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         rvBrkupItem.setLayoutManager(layoutManager);
-        getDayBreakUp();
-        /*JSONObject obj=new JSONObject();
+        //getDayBreakUp();
+        JSONObject obj=new JSONObject();
         try {
             obj.put("CompanyID", pref.getEmpClintId());
             obj.put("EmployeeID",applicantId);
@@ -1363,7 +1511,7 @@ public class ApplicationFragment extends Fragment {
             getDayBreakUp(obj);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
+        }
 
         Button btnSubmit = (Button) dialogView.findViewById(R.id.btnSubmit);
         btnSubmit.setText("Submit");
@@ -1668,11 +1816,13 @@ public class ApplicationFragment extends Fragment {
                             if (Response_Code.equals("101")) {
                                 String Response_Data = job1.optString("Response_Data");
                                 if (leaveModeId.equals("1")) {
-                                    dayBreakUpDetails = Response_Data;
+                                    dayBreakUpDetails = Response_Message;
                                 } else {
 
                                 }
                                 showPreviewDialog();
+                            } else {
+                                showErrorDialog(Response_Message);
                             }
                         } catch (JSONException e) {
                             e.printStackTrace();
@@ -1875,9 +2025,9 @@ public class ApplicationFragment extends Fragment {
         LinearLayoutManager layoutManager
                 = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
         rvPreviewItem.setLayoutManager(layoutManager);
-        getPreviewItem();
+        //getPreviewItem();
         //TODO: new api
-        /*JSONObject obj = new JSONObject();
+        JSONObject obj = new JSONObject();
         try {
             obj.put("CompanyID", pref.getEmpClintId());
             obj.put("EmployeeID", applicantId);
@@ -1885,13 +2035,13 @@ public class ApplicationFragment extends Fragment {
             obj.put("EndDate", endDate);
             obj.put("StrDayBreakUp", dayBreakUpDetails);
             obj.put("LeaveType", leaveType);
-            obj.put("Reason", etReason.getText().toString().replaceAll("\\s+", "%20"));
+            obj.put("Reason", etReason.getText().toString().replaceAll("\\s+", " "));
             obj.put("IsAttachment", attachmentFlag);
             obj.put("SecurityCode", pref.getSecurityCode());
             getPreviewItem(obj);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
+        }
 
 
         TextView tvReason = (TextView) dialogView.findViewById(R.id.tvReason);
@@ -1966,7 +2116,7 @@ public class ApplicationFragment extends Fragment {
                                     LeaveValue = obj.optString("LeaveValue");
                                     String Reason = obj.optString("Reason");
                                     
-                                    PrevieModel spModel = new PrevieModel(LeaveType, StartDate, EndDate, LeaveValue, Reason);
+                                    PrevieModel spModel = new PrevieModel(LeaveType.replaceAll("%20"," "), StartDate, EndDate, LeaveValue, Reason);
                                     previewItem.add(spModel);
                                 }
                                 PreviewAdapter preAdapter = new PreviewAdapter(previewItem, getContext());
@@ -2128,7 +2278,7 @@ public class ApplicationFragment extends Fragment {
                 +"\ncreatedby:"+pref.getEmpId()
                 +"\nSecurityCode:"+pref.getSecurityCode()
                 );
-        AndroidNetworking.upload(AppData.url + "Leave/LeaveAdd")
+        AndroidNetworking.upload(AppData.newv2url + "Leave/LeaveAdd")
         //AndroidNetworking.upload("http://171.16.2.105/GeniusiOSApi/api/Leave/LeaveAdd")
         //AndroidNetworking.upload(AppData.url + "Leave/LAMS_LeaveAdd")
                 .addMultipartParameter("CompanyID", pref.getEmpClintId())
@@ -2145,6 +2295,7 @@ public class ApplicationFragment extends Fragment {
                 .addMultipartParameter("StrFile", stringFile)
                 .addMultipartParameter("createdby", pref.getEmpId())
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -2158,12 +2309,19 @@ public class ApplicationFragment extends Fragment {
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
                     public void onResponse(JSONObject response) {
-
                         pd.dismiss();
                         JSONObject job = response;
                         boolean responseStatus = job.optBoolean("responseStatus");
                         if (responseStatus) {
-                            successAlert();
+                            //successAlert();
+                            ShowDialog.showSuccessDialog(getActivity(), "Your leave has been applied successfully", new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    alerDialog1.dismiss();
+                                    alert3.dismiss();
+                                    ((LeaveApplicationActivity) getContext()).loadDetailsFragment();
+                                }
+                            });
                         } else {
                             ShowDialog.showErrorDialog(getActivity(),job.optString("responseData"));
                         }
@@ -2175,7 +2333,14 @@ public class ApplicationFragment extends Fragment {
                     public void onError(ANError error) {
                         // handle error
                         pd.dismiss();
-                        Toast.makeText(getContext(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(getActivity(), "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }

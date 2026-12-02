@@ -24,6 +24,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 
 import io.cordova.myapp00d753.R;
+import io.cordova.myapp00d753.activity.attendance.BoschAttendanceActivity;
 import io.cordova.myapp00d753.adapter.PFManualAdapter;
 import io.cordova.myapp00d753.module.MenuItemModel;
 import io.cordova.myapp00d753.module.PFManualModel;
@@ -96,12 +97,9 @@ public class PFManualActivity extends AppCompatActivity {
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
                     public void onResponse(JSONObject response) {
-
-
                         JSONObject job1 = response;
                         Log.e("response12", "@@@@@@" + job1);
                         pd.dismiss();
-
                         int Response_Code = job1.optInt("Response_Code");
                         if (Response_Code == 101) {
                            String Response_Data=job1.optString("Response_Data");
@@ -117,10 +115,7 @@ public class PFManualActivity extends AppCompatActivity {
                                     model.setDoc_Type(Doc_Type);
                                     model.setDoc_URL(Doc_URL);
                                     itemList.add(model);
-
-
                                 }
-
                                 PFManualAdapter manualAdapter=new PFManualAdapter(itemList,PFManualActivity.this);
                                 rvItem.setAdapter(manualAdapter);
                             } catch (JSONException e) {
@@ -133,11 +128,12 @@ public class PFManualActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError error) {
-
-                        Intent intent=new Intent(PFManualActivity.this,LoginActivity.class);
-                        startActivity(intent);
-                        finish();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(PFManualActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(PFManualActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

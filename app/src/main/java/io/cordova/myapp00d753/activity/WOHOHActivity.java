@@ -46,6 +46,7 @@ import java.util.Calendar;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.Retrofit.RetrofitClient;
 import io.cordova.myapp00d753.activity.attendance.AttenDanceDashboardActivity;
+import io.cordova.myapp00d753.activity.attendance.MetsoAttendanceActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.ShiftSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.model.MetsoLocationModel;
@@ -192,8 +193,14 @@ public class WOHOHActivity extends AppCompatActivity {
                         // handle error
                         progressDialog.dismiss();
                         shiftAndLocationDialog.dismiss();
-                        Toast.makeText(WOHOHActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(WOHOHActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(WOHOHActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(WOHOHActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -204,7 +211,7 @@ public class WOHOHActivity extends AppCompatActivity {
         progressDialog.setMessage("Loading");
         progressDialog.show();
         progressDialog.setCancelable(false);
-        Call<JsonObject> call = RetrofitClient
+        /*Call<JsonObject> call = RetrofitClient
                 .getInstance()
                 .getApi()
                 .GetMetsoAttendanceData("1", pref.getEmpClintId(), pref.getSecurityCode());
@@ -241,7 +248,47 @@ public class WOHOHActivity extends AppCompatActivity {
             public void onFailure(Call<JsonObject> call, Throwable t) {
 
             }
-        });
+        });*/
+
+        AndroidNetworking.get(AppData.Metso_Attendance_Data)
+                .addQueryParameter("Mode", "1")
+                .addQueryParameter("CompanyID", pref.getEmpClintId())
+                .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        JSONObject job1 = response;
+                        String responseText = job1.optString("responseText");
+                        boolean responseStatus = job1.optBoolean("responseStatus");
+                        if(responseStatus){
+                            JSONArray jsonArray = job1.optJSONArray("responseData");
+                            metsoLocationArrayList = new ArrayList<>();
+                            metsoLocationArrayList.add(new MetsoLocationModel(0, "Select Location"));
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject objectResponse = jsonArray.optJSONObject(i);
+                                MetsoLocationModel metsoLocationModel = new MetsoLocationModel(objectResponse.optInt("Siteid"),
+                                        (String) objectResponse.optString("SiteName"));
+                                metsoLocationArrayList.add(metsoLocationModel);
+                            }
+                            Log.e(TAG, "onResponse: SIZE: " + metsoLocationArrayList.size());
+                            locationSpinnerAdapter = new LocationSpinnerAdapter(WOHOHActivity.this, metsoLocationArrayList);
+
+                            progressDialog.cancel();
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError anError) {
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(WOHOHActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(WOHOHActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
+                    }
+                });
     }
 
 

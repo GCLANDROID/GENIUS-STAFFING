@@ -84,6 +84,7 @@ import java.util.List;
 import java.util.Locale;
 
 import io.cordova.myapp00d753.R;
+import io.cordova.myapp00d753.activity.attendance.AttendanceManageActivity;
 import io.cordova.myapp00d753.activity.attendance.AttendanceReportActivity;
 import io.cordova.myapp00d753.module.AttendanceManageModule;
 import io.cordova.myapp00d753.module.AttendanceService;
@@ -706,13 +707,15 @@ public class GeoFenceAttendanceManageActivity extends AppCompatActivity implemen
     private void attendance() {
         btnSubmit.setVisibility(View.GONE);
         llL.setVisibility(View.VISIBLE);
-        AndroidNetworking.upload(AppData.url + "post_attedance")
+        //AndroidNetworking.upload(AppData.url + "post_attedance")
+        AndroidNetworking.upload(AppData.newv2url + "post_attedance/PostFormData")
                 .addMultipartFile("File", compressedImageFile)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Longitude", longt)
                 .addMultipartParameter("Latitude", lat)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -747,8 +750,14 @@ public class GeoFenceAttendanceManageActivity extends AppCompatActivity implemen
                         // handle error
                         btnSubmit.setVisibility(View.VISIBLE);
                         llL.setVisibility(View.GONE);
-                        Toast.makeText(GeoFenceAttendanceManageActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(GeoFenceAttendanceManageActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(GeoFenceAttendanceManageActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(GeoFenceAttendanceManageActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }

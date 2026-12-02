@@ -83,9 +83,12 @@ import io.cordova.myapp00d753.AndroidXCamera.AndroidXCameraActivity;
 import io.cordova.myapp00d753.AndroidXCamera.FrontAndroidXCameraActivity;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.LoginActivity;
 import io.cordova.myapp00d753.activity.NEW.adapter.NEW_LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.NEW.model.LocationModel;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
+import io.cordova.myapp00d753.activity.WeeklyOffAttendanceActivity;
 import io.cordova.myapp00d753.activity.metso.MetsoNewReimbursementClaimActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.ShiftSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.SupervisorFilterAdapter;
@@ -627,6 +630,7 @@ public class NEW_AttendanceMarkingActivity extends AppCompatActivity implements 
                 .addMultipartParameter("Option","2")
                 .addMultipartFile("Image1", compressedImageFile)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                //.addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -655,6 +659,12 @@ public class NEW_AttendanceMarkingActivity extends AppCompatActivity implements 
                     public void onError(ANError error) {
                         Log.e(TAG, "onResponse: onError: " + error.getErrorBody());
                         progressDialog.cancel();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(NEW_AttendanceMarkingActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(NEW_AttendanceMarkingActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

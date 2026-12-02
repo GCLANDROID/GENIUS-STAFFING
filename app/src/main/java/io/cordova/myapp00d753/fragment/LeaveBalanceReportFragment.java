@@ -21,6 +21,10 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
+import com.androidnetworking.AndroidNetworking;
+import com.androidnetworking.common.Priority;
+import com.androidnetworking.error.ANError;
+import com.androidnetworking.interfaces.JSONObjectRequestListener;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -58,9 +62,80 @@ public class LeaveBalanceReportFragment extends Fragment {
         rvRecyclerView = v.findViewById(R.id.rvRecyclerView);
         rvRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         llNoData = v.findViewById(R.id.llNoData);
-        getLeaveAllDetails();
+        //getLeaveAllDetails();
+
+        JSONObject obj=new JSONObject();
+        try {
+            obj.put("CompanyID", pref.getEmpClintId());
+            obj.put("EmployeeID",pref.getEmpId());
+            obj.put("ApproverID",pref.getEmpId());
+            obj.put("SecurityCode",pref.getSecurityCode());
+            getLeaveAllDetails(obj);
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
     }
 
+    private void getLeaveAllDetails(JSONObject jsonObject) {
+        final ProgressDialog pd = new ProgressDialog(getContext());
+        pd.setMessage("Loading...");
+        pd.setCancelable(true);
+        pd.show();
+        AndroidNetworking.post(AppData.GET_LEAVE_APPLICATION_DETAILS)
+                .addJSONObjectBody(jsonObject)
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        try {
+                            pd.dismiss();
+                            Log.e(TAG, "LEAVE_ALL_DETAILS: "+response.toString(4));
+                            JSONObject job1 = response;
+                            String Response_Code = job1.optString("Response_Code");
+                            String Response_Message = job1.optString("Response_Message");
+                            if (Response_Code.equals("101")) {
+                                String responseDataString = response.optString("Response_Data");
+                                JSONObject responseData = new JSONObject(responseDataString);
+                                // Table1
+                                JSONArray table1 = responseData.getJSONArray("Table1");
+
+                                if (table1.length() > 0) {
+                                    for (int i = 0; i < table1.length(); i++) {
+                                        JSONObject balanceObject = table1.optJSONObject(i);
+                                        final String Code = balanceObject.optString("Code");
+                                        final String Opening = balanceObject.optString("Opening");
+                                        final String LeaveAvailed = balanceObject.optString("LeaveAvailed");
+                                        final String Avaliable = balanceObject.optString("Avaliable");
+                                        String LeaveTypeID = balanceObject.optString("LeaveTypeID");
+
+                                        LeaveBalanceDetailsModel model = new LeaveBalanceDetailsModel(Code, Opening, LeaveAvailed, Avaliable);
+                                        itemList.add(model);
+                                    }
+                                    llNoData.setVisibility(View.GONE);
+                                } else {
+                                    llNoData.setVisibility(View.VISIBLE);
+                                }
+                                leaveBalanceReportAdapter = new LeaveBalanceReportAdapter(getActivity(),itemList);
+                                rvRecyclerView.setAdapter(leaveBalanceReportAdapter);
+                                llNoData.setVisibility(View.GONE);
+                            } else {
+                                llNoData.setVisibility(View.VISIBLE);
+                            }
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError anError) {
+                        pd.dismiss();
+                        llNoData.setVisibility(View.VISIBLE);
+                    }
+                });
+    }
 
     private void getLeaveAllDetails() {
         final ProgressDialog pd = new ProgressDialog(getContext());
