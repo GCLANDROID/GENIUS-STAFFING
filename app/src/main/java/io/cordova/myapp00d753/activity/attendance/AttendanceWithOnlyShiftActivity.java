@@ -77,6 +77,7 @@ import java.util.Locale;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.Retrofit.RetrofitClient;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.ShiftSpinnerAdapter;
@@ -162,7 +163,7 @@ public class AttendanceWithOnlyShiftActivity extends AppCompatActivity implement
 
     private void getShift() {
         progressDialog.show();
-        Call<JsonObject> call = RetrofitClient
+        /*Call<JsonObject> call = RetrofitClient
                 .getInstance()
                 .getApi()
                 .GetMetsoAttendanceData("2", ClientID, "0000");
@@ -198,7 +199,43 @@ public class AttendanceWithOnlyShiftActivity extends AppCompatActivity implement
             public void onFailure(Call<JsonObject> call, Throwable t) {
 
             }
-        });
+        });*/
+
+        AndroidNetworking.get(AppData.Metso_Attendance_Data)
+                .addQueryParameter("Mode", "2")
+                .addQueryParameter("CompanyID", ClientID)
+                .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        progressDialog.dismiss();
+                        JSONObject job1 = response;
+                        String responseText = job1.optString("responseText");
+                        boolean responseStatus = job1.optBoolean("responseStatus");
+                        if(responseStatus) {
+                            JSONArray jsonArray = job1.optJSONArray("responseData");
+                            metsoShiftList = new ArrayList<>();
+                            metsoShiftList.add(new MetsoShiftModel(0, "Select Shift"));
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject objectResponse = jsonArray.optJSONObject(i);
+                                MetsoShiftModel metsoLocationModel = new MetsoShiftModel(objectResponse.optLong("WorkingShiftID"),
+                                        objectResponse.optString("Column1"));
+                                metsoShiftList.add(metsoLocationModel);
+                            }
+
+                            shiftSpinnerAdapter = new ShiftSpinnerAdapter(AttendanceWithOnlyShiftActivity.this, metsoShiftList);
+
+                            //   getMetsoLocationData();
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError anError) {
+
+                    }
+                });
     }
 
     private void getMetsoLocationData() {
@@ -444,14 +481,15 @@ public class AttendanceWithOnlyShiftActivity extends AppCompatActivity implement
 
 
 
-        AndroidNetworking.upload(AppData.url + "gcl_post_attedanceGeofenceMetso")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_attedanceGeofenceMetso/PostFormData")
                 .addMultipartParameter("AEMEmployeeID", MasterID)
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Shiftid", Shiftid)
                 .addMultipartParameter("Siteid", "")
                 .addMultipartParameter("Longitude", longitude)
                 .addMultipartParameter("Latitude", latitude)
-                .addMultipartParameter("SecurityCode", "0000")
+                .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -478,6 +516,12 @@ public class AttendanceWithOnlyShiftActivity extends AppCompatActivity implement
                     public void onError(ANError error) {
                         Log.e(TAG, "onResponse: onError: " + error);
                         progressDialog.cancel();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(AttendanceWithOnlyShiftActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(AttendanceWithOnlyShiftActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

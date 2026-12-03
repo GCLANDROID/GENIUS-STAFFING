@@ -72,7 +72,7 @@ public class ClaimReportActivity extends AppCompatActivity {
                 WindowManager.LayoutParams.FLAG_SECURE);
         initialize();
         //TODO: new api
-        /*JSONObject obj = new JSONObject();
+        JSONObject obj = new JSONObject();
         try {
             obj.put("AEMEmployeeID", pref.getEmpId());
             obj.put("Year", year);
@@ -81,9 +81,9 @@ public class ClaimReportActivity extends AppCompatActivity {
             getItemList(obj);
         } catch (JSONException e) {
             e.printStackTrace();
-        }*/
+        }
 
-        getItemList();
+        //getItemList();
         //GET_REIMBURSEMENT_CLAIM
         onClick();
 
@@ -205,10 +205,17 @@ public class ClaimReportActivity extends AppCompatActivity {
                     @Override
                     public void onError(ANError anError) {
                         Log.e(TAG, "REIMBURSEMENT_REPORT_error: "+anError.getErrorBody());
-                        llLoder.setVisibility(View.GONE);
-                        llMain.setVisibility(View.GONE);
-                        llNodata.setVisibility(View.GONE);
-                        llAgain.setVisibility(View.VISIBLE);
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(ClaimReportActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(ClaimReportActivity.this, LoginActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            llLoder.setVisibility(View.GONE);
+                            llMain.setVisibility(View.GONE);
+                            llNodata.setVisibility(View.GONE);
+                            llAgain.setVisibility(View.VISIBLE);
+                        }
                     }
                 });
     }

@@ -2,7 +2,6 @@ package io.cordova.myapp00d753.activity;
 
 import android.app.ProgressDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -35,12 +34,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
-import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.androidnetworking.AndroidNetworking;
 import com.androidnetworking.common.Priority;
 import com.androidnetworking.error.ANError;
@@ -62,24 +60,27 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.adapter.Question1Adapter;
 import io.cordova.myapp00d753.adapter.QuestionAdapter;
 import io.cordova.myapp00d753.module.Question1Model;
 import io.cordova.myapp00d753.module.QuestionModel;
+import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.GPSTracker;
 import io.cordova.myapp00d753.utility.NetworkConnectionCheck;
 import io.cordova.myapp00d753.utility.Pref;
+import io.cordova.myapp00d753.utility.ShowDialog;
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
 
 public class FeedBackRatingActivity extends AppCompatActivity {
+    private static final String TAG = "FeedBackRatingActivity";
     ImageView imgBack;
     ArrayList<QuestionModel> itemList = new ArrayList();
     ArrayList<Question1Model> itemList1 = new ArrayList();
@@ -226,11 +227,11 @@ public class FeedBackRatingActivity extends AppCompatActivity {
         llSubmit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Log.e(TAG, "item + item1: "+item.size() + item1.size());
+                Log.e(TAG, "itemList + itemList1: "+itemList.size() + itemList1.size());
                 if (item.size() + item1.size() == itemList.size() + itemList1.size()) {
                     if (networkConnectionCheck.isNetworkAvailable()) {
-
                         submitAnswer(null);
-
                     } else {
                         Toast.makeText(getApplicationContext(), "No Internet Connection", Toast.LENGTH_LONG).show();
                     }
@@ -282,7 +283,8 @@ public class FeedBackRatingActivity extends AppCompatActivity {
 
 
     private void getItem() {
-        String surl = "https://gsppi.geniusconsultant.com/GeniusiOSApi/api/get_EmployeeFeedbackQuestionList?SecurityCode="+pref.getSecurityCode()+"&QnsType=R&options=1";
+        //String surl = "https://gsppi.geniusconsultant.com/GeniusiOSApi/api/get_EmployeeFeedbackQuestionList?SecurityCode="+pref.getSecurityCode()+"&QnsType=R&options=1";
+        String surl = AppData.newv2url+"get_EmployeeFeedbackQuestionList/get?SecurityCode="+pref.getSecurityCode()+"&QnsType=R&options=1";
         Log.d("clintname", surl);
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
@@ -361,18 +363,31 @@ public class FeedBackRatingActivity extends AppCompatActivity {
 
                 //   Toast.makeText(DocumentManageActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(FeedBackRatingActivity.this, LoginActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(FeedBackRatingActivity.this);
-        requestQueue.add(stringRequest);
+        /*RequestQueue requestQueue = Volley.newRequestQueue(FeedBackRatingActivity.this);
+        requestQueue.add(stringRequest);*/
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
 
     }
 
     private void getItem1() {
-        String surl = AppData.url+ "get_EmployeeFeedbackQuestionList?SecurityCode="+pref.getSecurityCode()+"&QnsType=R&options=1";
+        //String surl = AppData.url+ "get_EmployeeFeedbackQuestionList?SecurityCode="+pref.getSecurityCode()+"&QnsType=R&options=1";
+        String surl = AppData.newv2url+ "get_EmployeeFeedbackQuestionList/get?SecurityCode="+pref.getSecurityCode()+"&QnsType=R&options=1";
         Log.d("clintname", surl);
         llLoader.setVisibility(View.VISIBLE);
         llMain.setVisibility(View.GONE);
@@ -452,10 +467,16 @@ public class FeedBackRatingActivity extends AppCompatActivity {
                 Log.e("ert", error.toString());
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(FeedBackRatingActivity.this);
-        requestQueue.add(stringRequest);
+        /*RequestQueue requestQueue = Volley.newRequestQueue(FeedBackRatingActivity.this);
+        requestQueue.add(stringRequest);*/
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
 
     }
@@ -622,18 +643,26 @@ public class FeedBackRatingActivity extends AppCompatActivity {
 
 
    private void submitAnswer(File file) {
-
-        postwithimageanswer(file);
-
-
+        postWithImageAnswer(file);
     }
 
 
 
 
-    private void postwithimageanswer(File file) {
+    private void postWithImageAnswer(File file) {
         String answer = ans + "," + ans1;
-        AndroidNetworking.upload(AppData.url + "post_EmployeeFeedback")
+        Log.e(TAG, "postwithimageanswer: \nAnswer:"+answer
+                +"\nUserId:"+pref.getEmpId()
+                +"\nAEMEmployeeID:"+pref.getEmpId()
+                +"\nRemarks:"+etRemarks.getText().toString()
+                +"\nLongitude:"+cuulong
+                +"\nLatitude:"+cuulat
+                +"\nAddress:"+cuaddress
+                +"\nUserName:"+pref.getEmpName()
+                +"\nSecurityCode:"+pref.getSecurityCode()
+        );
+        //AndroidNetworking.upload(AppData.url + "post_EmployeeFeedback")
+        AndroidNetworking.upload(AppData.newv2url + "post_EmployeeFeedback/PostData")
                 .addMultipartParameter("Answer", answer)
                 .addMultipartParameter("UserId", pref.getEmpId())
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
@@ -643,6 +672,7 @@ public class FeedBackRatingActivity extends AppCompatActivity {
                 .addMultipartParameter("Address", cuaddress)
                 .addMultipartParameter("UserName", pref.getEmpName())
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .addMultipartFile("image", file)
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
@@ -666,20 +696,23 @@ public class FeedBackRatingActivity extends AppCompatActivity {
 
                         if (responseStatus) {
                             msg = responseText;
-                            Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_SHORT).show();
                             llLoad.setVisibility(View.GONE);
-                            successalert(msg);
+                            //successalert(msg);
+                            ShowDialog.showSuccessDialog(FeedBackRatingActivity.this, responseText, new ShowDialog.ResultListener() {
+                                @Override
+                                public void onSuccess() {
+                                    Intent intent = new Intent(FeedBackRatingActivity.this, NewUserDashboardActivity.class);
+                                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(intent);
+                                }
+                            });
 
                         } else {
-                            Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_SHORT).show();
+                            //Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_SHORT).show();
                             llLoad.setVisibility(View.GONE);
-
+                            ShowDialog.showErrorDialog(FeedBackRatingActivity.this,responseText);
                         }
-
-
                         // boolean _status = job1.getBoolean("status");
-
-
                         // do anything with response
                     }
 

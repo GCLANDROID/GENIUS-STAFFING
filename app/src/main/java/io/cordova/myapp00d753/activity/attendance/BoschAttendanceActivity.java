@@ -44,6 +44,7 @@ import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -79,22 +80,28 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.LoginActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.bosch.BoschAndroidXCameraActivity;
 import io.cordova.myapp00d753.activity.bosch.BoschAttendanceReportActivity;
 import io.cordova.myapp00d753.activity.bosch.adapter.PunchTypeAdapter;
 import io.cordova.myapp00d753.activity.bosch.model.BoschPunchTypeModel;
+import io.cordova.myapp00d753.activity.metso.MetsoPMSTargetAchivementActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.model.LocationSpinnerModel;
 import io.cordova.myapp00d753.activity.metso.model.MetsoLocationModel;
 import io.cordova.myapp00d753.activity.metso.model.MetsoShiftModel;
 import io.cordova.myapp00d753.activity.metso.model.ShiftSpinnerModel;
+import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.GPSTracker;
 import io.cordova.myapp00d753.utility.Pref;
@@ -163,7 +170,8 @@ public class BoschAttendanceActivity extends AppCompatActivity implements OnMapR
 
 
     private void getPunchType() {
-        String surl = AppData.url+"Leave/PunchType?CompanyID="+pref.getEmpClintId()+"&Clientofficeid="+pref.getEmpClintOffId()+"&SecurityCode="+pref.getSecurityCode();
+        //String surl = AppData.url+"Leave/PunchType?CompanyID="+pref.getEmpClintId()+"&Clientofficeid="+pref.getEmpClintOffId()+"&SecurityCode="+pref.getSecurityCode();
+        String surl = AppData.newv2url+"Leave/PunchType?CompanyID="+pref.getEmpClintId()+"&Clientofficeid="+pref.getEmpClintOffId()+"&SecurityCode="+pref.getSecurityCode();
         Log.d("inputLogin", surl);
 
         final ProgressDialog progressDialog=new ProgressDialog(BoschAttendanceActivity.this);
@@ -212,16 +220,28 @@ public class BoschAttendanceActivity extends AppCompatActivity implements OnMapR
             public void onErrorResponse(VolleyError error) {
                 progressDialog.dismiss();
                 //Toast.makeText(LoginActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(BoschAttendanceActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(BoschAttendanceActivity.this);
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
+        /*RequestQueue requestQueue = Volley.newRequestQueue(BoschAttendanceActivity.this);
         requestQueue.add(stringRequest);
         stringRequest.setRetryPolicy(new DefaultRetryPolicy(
                 300000,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));*/
     }
 
     private void btnOnClick() {
@@ -687,7 +707,8 @@ public class BoschAttendanceActivity extends AppCompatActivity implements OnMapR
         Log.e(TAG, "submitAttendance: AEMEmployeeID: "+pref.getEmpId()
                 +"\nAddress: "+address+"\nlogintype: "+logintype+"\nLongitude: "+longitude+"\nLatitude: "+latitude+"\nimage: "+"\nSecurityCode: 0000" );
 
-        AndroidNetworking.upload("http://gsppi.geniusconsultant.com/GeniusiOSApi/api/Bosch_post_attendance")
+        //AndroidNetworking.upload("http://gsppi.geniusconsultant.com/GeniusiOSApi/api/Bosch_post_attendance")
+        AndroidNetworking.upload(AppData.newv2url+"Bosch_post_attendance/PostFormData")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 //.addMultipartParameter("Address", currentAddresses)
                 .addMultipartParameter("Address", address)
@@ -695,7 +716,8 @@ public class BoschAttendanceActivity extends AppCompatActivity implements OnMapR
                 .addMultipartParameter("Longitude", longitude)
                 .addMultipartParameter("Latitude", latitude)
                 .addMultipartFile("image", compressedImageFile)
-                .addMultipartParameter("SecurityCode", "0000")
+                .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -723,6 +745,12 @@ public class BoschAttendanceActivity extends AppCompatActivity implements OnMapR
                     public void onError(ANError error) {
                         Log.e(TAG, "onResponse: onError: " + error);
                         progressDialog.cancel();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(BoschAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(BoschAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

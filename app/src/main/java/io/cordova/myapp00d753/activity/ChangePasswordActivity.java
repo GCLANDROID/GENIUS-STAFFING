@@ -27,6 +27,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -43,6 +44,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.attendance.AttenDanceDashboardActivity;
@@ -298,7 +301,8 @@ public class ChangePasswordActivity extends AppCompatActivity {
         Log.e(TAG, "changePassword: "+oldpasswordbase64);
         Log.e(TAG, "changePassword: "+newpasswordbase64);
 
-        String surl = AppData.url+"gcl_EmployeePasswordChange?MasterID=" + pref.getMasterId() + "&OldPassword=" + oldpasswordbase64 + "&Password=" + newpasswordbase64 + "&SecurityCode=" + pref.getSecurityCode() ;
+        //String surl = AppData.url+"gcl_EmployeePasswordChange?MasterID=" + pref.getMasterId() + "&OldPassword=" + oldpasswordbase64 + "&Password=" + newpasswordbase64 + "&SecurityCode=" + pref.getSecurityCode() ;
+        String surl = AppData.newv2url+"gcl_EmployeePasswordChange/get?MasterID=" + pref.getMasterId() + "&OldPassword=" + oldpasswordbase64 + "&Password=" + newpasswordbase64 + "&SecurityCode=" + pref.getSecurityCode() ;
         Log.d("inputLogin", surl);
 
         final ProgressDialog progressDialog=new ProgressDialog(ChangePasswordActivity.this);
@@ -320,7 +324,15 @@ public class ChangePasswordActivity extends AppCompatActivity {
                             boolean responseStatus = job1.optBoolean("responseStatus");
                             if (responseStatus) {
                                 // Toast.makeText(getApplicationContext(),responseText,Toast.LENGTH_LONG).show();
-                                successAlert("Password has been changed successfully");
+                                //successAlert("Password has been changed successfully");
+                                ShowDialog.showSuccessDialog(ChangePasswordActivity.this, "Password has been changed successfully", new ShowDialog.ResultListener() {
+                                    @Override
+                                    public void onSuccess() {
+                                        Intent intent = new Intent(ChangePasswordActivity.this, NewLoginTwoActivity.class);
+                                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(intent);
+                                    }
+                                });
                             } else {
                                 ShowDialog.showErrorDialog(ChangePasswordActivity.this,responseText);
                             }
@@ -336,15 +348,16 @@ public class ChangePasswordActivity extends AppCompatActivity {
             @Override
             public void onErrorResponse(VolleyError error) {
                 progressDialog.dismiss();
-                  Toast.makeText(ChangePasswordActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
-
-
+                Toast.makeText(ChangePasswordActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-
     }
 
     private void successAlert(String text) {

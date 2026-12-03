@@ -81,6 +81,8 @@ import io.cordova.myapp00d753.R;
 
 import io.cordova.myapp00d753.Retrofit.RetrofitClient;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.NEW.NEW_AttendanceMarkingActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.ShiftSpinnerAdapter;
@@ -95,6 +97,7 @@ import io.cordova.myapp00d753.utility.ShowDialog;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import retrofit2.http.Query;
 
 public class MetsoAttendanceActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener, LocationListener {
     private static final String TAG = "MetsoAttendanceActivity";
@@ -167,7 +170,7 @@ public class MetsoAttendanceActivity extends AppCompatActivity implements OnMapR
 
     private void getMetsoShift() {
         progressDialog.show();
-        Call<JsonObject> call = RetrofitClient
+        /*Call<JsonObject> call = RetrofitClient
                 .getInstance()
                 .getApi()
                 .GetMetsoAttendanceData("2", ClientID, "0000");
@@ -202,12 +205,53 @@ public class MetsoAttendanceActivity extends AppCompatActivity implements OnMapR
             public void onFailure(Call<JsonObject> call, Throwable t) {
 
             }
-        });
+        });*/
+
+        AndroidNetworking.get(AppData.Metso_Attendance_Data)
+                .addQueryParameter("Mode", "2")
+                .addQueryParameter("CompanyID", ClientID)
+                .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        JSONObject job1 = response;
+                        String responseText = job1.optString("responseText");
+                        boolean responseStatus = job1.optBoolean("responseStatus");
+                        if(responseStatus){
+                            JSONArray jsonArray = job1.optJSONArray("responseData");
+                            metsoShiftList = new ArrayList<>();
+                            metsoShiftList.add(new MetsoShiftModel(0, "Select Shift"));
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject objectResponse = jsonArray.optJSONObject(i);
+                                MetsoShiftModel metsoLocationModel = new MetsoShiftModel(objectResponse.optLong("WorkingShiftID"),
+                                        objectResponse.optString("Column1"));
+                                metsoShiftList.add(metsoLocationModel);
+                            }
+
+                            shiftSpinnerAdapter = new ShiftSpinnerAdapter(MetsoAttendanceActivity.this, metsoShiftList);
+
+                            getMetsoLocationData();
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError error) {
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(MetsoAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(MetsoAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
+                    }
+                });
+
     }
 
     private void getMetsoLocationData() {
         Log.e(TAG, "ClientID: " + ClientID);
-        Call<JsonObject> call = RetrofitClient
+        /*Call<JsonObject> call = RetrofitClient
                 .getInstance()
                 .getApi()
                 .GetMetsoAttendanceData("1", ClientID, "0000");
@@ -243,7 +287,47 @@ public class MetsoAttendanceActivity extends AppCompatActivity implements OnMapR
             public void onFailure(Call<JsonObject> call, Throwable t) {
                 Log.e(TAG, "onFailure: " + t.getMessage());
             }
-        });
+        });*/
+
+        AndroidNetworking.get(AppData.Metso_Attendance_Data)
+                .addQueryParameter("Mode", "1")
+                .addQueryParameter("CompanyID", ClientID)
+                .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        JSONObject job1 = response;
+                        String responseText = job1.optString("responseText");
+                        boolean responseStatus = job1.optBoolean("responseStatus");
+                        if(responseStatus){
+                            JSONArray jsonArray = job1.optJSONArray("responseData");
+                            metsoLocationArrayList = new ArrayList<>();
+                            metsoLocationArrayList.add(new MetsoLocationModel(0, "Select Location"));
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject objectResponse = jsonArray.optJSONObject(i);
+                                MetsoLocationModel metsoLocationModel = new MetsoLocationModel(objectResponse.optInt("Siteid"),
+                                        (String) objectResponse.optString("SiteName"));
+                                metsoLocationArrayList.add(metsoLocationModel);
+                            }
+                            Log.e(TAG, "onResponse: SIZE: " + metsoLocationArrayList.size());
+                            locationSpinnerAdapter = new LocationSpinnerAdapter(MetsoAttendanceActivity.this, metsoLocationArrayList);
+
+                            progressDialog.cancel();
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError anError) {
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(MetsoAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(MetsoAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
+                    }
+                });
     }
 
     private void openShiftAndLocationPopup2() {
@@ -492,14 +576,15 @@ public class MetsoAttendanceActivity extends AppCompatActivity implements OnMapR
         });*/
 
 
-        AndroidNetworking.upload(AppData.url + "gcl_post_attedanceGeofenceMetso")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_attedanceGeofenceMetso/PostFormData")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Shiftid", Shiftid)
                 .addMultipartParameter("Siteid", Siteid)
                 .addMultipartParameter("Longitude", longitude)
                 .addMultipartParameter("Latitude", latitude)
-                .addMultipartParameter("SecurityCode", "0000")
+                .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -526,6 +611,12 @@ public class MetsoAttendanceActivity extends AppCompatActivity implements OnMapR
                     public void onError(ANError error) {
                         Log.e(TAG, "onResponse: onError: " + error);
                         progressDialog.cancel();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(MetsoAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(MetsoAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

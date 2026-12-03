@@ -89,8 +89,10 @@ import io.cordova.myapp00d753.CropImage.CropImage;
 import io.cordova.myapp00d753.CropImage.CropImageView;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.attendance.AttendanceReportActivity;
+import io.cordova.myapp00d753.activity.attendance.MetsoAttendanceActivity;
 import io.cordova.myapp00d753.activity.metso.MetsoNewReimbursementClaimActivity;
 import io.cordova.myapp00d753.databinding.ActivityBlueDartAttendanceManageBinding;
 import io.cordova.myapp00d753.utility.AppData;
@@ -111,7 +113,7 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
     public static final int MY_PERMISSIONS_REQUEST_LOCATION = 0;
     NetworkConnectionCheck connectionCheck;
     LatLng latLng;
-    private static final String SERVER_PATH = AppData.url;
+    //private static final String SERVER_PATH = AppData.url;
     GoogleApiClient googleApiClient;
     GPSTracker gps;
     double latitude, longitude;
@@ -688,12 +690,14 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
         pd.setMessage("Loading...");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppData.url + "gcl_post_attedanceGeofence")
+        //AndroidNetworking.upload(AppData.url + "gcl_post_attedanceGeofence")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_attedanceGeofence/PostFormData")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Longitude", longt)
                 .addMultipartParameter("Latitude", lat)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -729,8 +733,14 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
                     public void onError(ANError error) {
                         // handle error
                         pd.dismiss();
-                        Toast.makeText(BlueDartAttendanceManageActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(BlueDartAttendanceManageActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(BlueDartAttendanceManageActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(BlueDartAttendanceManageActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -740,7 +750,8 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
         pd.setMessage("Loading...");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppData.url + "gcl_post_odometer/OdometerSaveWithApproval")
+        //AndroidNetworking.upload(AppData.url + "gcl_post_odometer/OdometerSaveWithApproval")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_odometer/OdometerSaveWithApproval")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", reading)
                 .addMultipartParameter("Longitude", longt)
@@ -749,6 +760,7 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
                 .addMultipartParameter("Remarks", "1")
                 .addMultipartParameter("ApprovalStatus", "1")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -773,10 +785,7 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
                             Toast.makeText(BlueDartAttendanceManageActivity.this, responseText, Toast.LENGTH_LONG).show();
                         }
 
-
                         // boolean _status = job1.getBoolean("status");
-
-
                         // do anything with response
                     }
 
@@ -795,7 +804,8 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
         pd.setMessage("Loading...");
         pd.setCancelable(false);
         pd.show();
-        AndroidNetworking.upload(AppData.url + "gcl_post_odometer/OdometerSaveWithApproval")
+        //AndroidNetworking.upload(AppData.url + "gcl_post_odometer/OdometerSaveWithApproval")
+        AndroidNetworking.upload(AppData.newv2url + "gcl_post_odometer/OdometerSaveWithApproval")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", reading)
                 .addMultipartParameter("Longitude", longt)
@@ -804,6 +814,7 @@ public class BlueDartAttendanceManageActivity extends AppCompatActivity implemen
                 .addMultipartParameter("Remarks", "2")
                 .addMultipartParameter("ApprovalStatus", "1")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()

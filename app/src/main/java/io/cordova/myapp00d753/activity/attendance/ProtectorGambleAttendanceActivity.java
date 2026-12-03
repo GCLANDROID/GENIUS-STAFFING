@@ -75,6 +75,7 @@ import java.util.Locale;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.Retrofit.RetrofitClient;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.ShiftSpinnerAdapter;
@@ -427,7 +428,8 @@ public class ProtectorGambleAttendanceActivity extends AppCompatActivity impleme
                 + "\nlatitude: " + latitude);
 
 
-        AndroidNetworking.upload(AppData.url+"gcl_post_attedanceGeofenceMetso")
+        //AndroidNetworking.upload(AppData.url+"gcl_post_attedanceGeofenceMetso")
+        AndroidNetworking.upload(AppData.newv2url+"gcl_post_attedanceGeofenceMetso/PostFormData")
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", address)
                 .addMultipartParameter("Shiftid", "")
@@ -435,6 +437,7 @@ public class ProtectorGambleAttendanceActivity extends AppCompatActivity impleme
                 .addMultipartParameter("Longitude", longitude)
                 .addMultipartParameter("Latitude", latitude)
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -462,6 +465,12 @@ public class ProtectorGambleAttendanceActivity extends AppCompatActivity impleme
                     public void onError(ANError error) {
                         Log.e(TAG, "onResponse: onError: " + error);
                         progressDialog.cancel();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(ProtectorGambleAttendanceActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(ProtectorGambleAttendanceActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

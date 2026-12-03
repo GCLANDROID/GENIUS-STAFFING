@@ -26,6 +26,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -41,10 +42,14 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
+import io.cordova.myapp00d753.activity.attendance.MetsoAttendanceActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.ApproverAutoCompleteAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.SupervisorFilterAdapter;
 import io.cordova.myapp00d753.activity.metso.model.ApproverModel;
@@ -139,7 +144,8 @@ public class MetsoPMSReportActivity extends AppCompatActivity {
 
 
     private void getPMSReport() {
-        String surl = AppData.url + "gcl_EmployeePMSReport_Metso?MasterID=" + pref.getMasterId() + "&Year="+year+"&Operation=2&SecurityCode=" + pref.getSecurityCode();
+        //String surl = AppData.url + "gcl_EmployeePMSReport_Metso?MasterID=" + pref.getMasterId() + "&Year="+year+"&Operation=2&SecurityCode=" + pref.getSecurityCode();
+        String surl = AppData.newv2url + "gcl_EmployeePMSReport_Metso/get?MasterID=" + pref.getMasterId() + "&Year="+year+"&Operation=2&SecurityCode=" + pref.getSecurityCode();
         Log.d("attencinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -200,9 +206,20 @@ public class MetsoPMSReportActivity extends AppCompatActivity {
                 Toast.makeText(MetsoPMSReportActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
 
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(MetsoPMSReportActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
@@ -213,10 +230,11 @@ public class MetsoPMSReportActivity extends AppCompatActivity {
         progressDialog.setMessage("Loading");
         progressDialog.setCancelable(false);
         progressDialog.show();
-        AndroidNetworking.get(AppData.url+"Leave/Get_MetsoAttendanceData")
+        AndroidNetworking.get(AppData.Metso_Attendance_Data)
                 .addQueryParameter("Mode", "3")
                 .addQueryParameter("CompanyID", pref.getEmpClintId())
-                .addQueryParameter("SecurityCode", "0000")
+                .addQueryParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .build()
                 .getAsJSONObject(new JSONObjectRequestListener() {
                     @Override
@@ -250,9 +268,15 @@ public class MetsoPMSReportActivity extends AppCompatActivity {
                     @Override
                     public void onError(ANError error) {
                         //Handle the error response
-
-                        Toast.makeText(MetsoPMSReportActivity.this, "Getting Some Error", Toast.LENGTH_SHORT).show();
                         progressDialog.cancel();
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(MetsoPMSReportActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(MetsoPMSReportActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(MetsoPMSReportActivity.this, "Getting Some Error", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 });
     }
@@ -351,6 +375,7 @@ public class MetsoPMSReportActivity extends AppCompatActivity {
                 .addBodyParameter("PMSYear", year)
                 .addBodyParameter("ApproverID",String.valueOf(approverID))
                 .addBodyParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("test")
                 .setPriority(Priority.MEDIUM)
                 .build()
@@ -383,6 +408,12 @@ public class MetsoPMSReportActivity extends AppCompatActivity {
                     public void onError(ANError anError) {
                         Log.e(TAG, "APPROVER_CHANGE_error: "+anError);
                         progressBar.dismiss();
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(MetsoPMSReportActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(MetsoPMSReportActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }

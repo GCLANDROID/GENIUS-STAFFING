@@ -23,6 +23,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -35,9 +36,12 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.adapter.AttendanceApprovalAdapter;
+import io.cordova.myapp00d753.bluedart.BlueDartAttenDanceDashboardActivity;
 import io.cordova.myapp00d753.module.AttendanceApprovalModule;
 import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
@@ -215,7 +219,8 @@ public class AttenApprovalActivity extends AppCompatActivity {
         llNodata.setVisibility(View.GONE);
         llAgain.setVisibility(View.GONE);
 
-        String surl = AppData.url+"get_GCLSelfAttendanceWoLeave?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=0&AID=0&ApproverStatus=0&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode="+pref.getSecurityCode()+"&DbOperation=8&AttIds=null";
+        //String surl = AppData.url+"get_GCLSelfAttendanceWoLeave?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=0&AID=0&ApproverStatus=0&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode="+pref.getSecurityCode()+"&DbOperation=8&AttIds=null";
+        String surl = AppData.newv2url+"get_GCLSelfAttendanceWoLeave/get?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=0&AID=0&ApproverStatus=0&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode="+pref.getSecurityCode()+"&DbOperation=8&AttIds=null";
         Log.d("input", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -291,9 +296,19 @@ public class AttenApprovalActivity extends AppCompatActivity {
 
                // Toast.makeText(AttenApprovalActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(AttenApprovalActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
@@ -679,7 +694,8 @@ public class AttenApprovalActivity extends AppCompatActivity {
         }else {
             attId = item.toString().replace("[","").replace("]","").replaceAll("\\s+", "");
         }
-        String surl =AppData.url+"get_GCLSelfAttendanceWoLeave?AEMConsultantID="+pref.getEmpConId()+"&AEMClientID="+pref.getEmpClintId()+"&AEMClientOfficeID=0&AEMEmployeeID="+pref.getEmpId()+"&CurrentPage=1&AID=0&ApproverStatus=1&YearVal="+year+"&MonthName="+month+"&WorkingStatus=1&SecurityCode="+pref.getSecurityCode()+"&DbOperation=4&AttIds="+attId;
+        //String surl =AppData.url+"get_GCLSelfAttendanceWoLeave?AEMConsultantID="+pref.getEmpConId()+"&AEMClientID="+pref.getEmpClintId()+"&AEMClientOfficeID=0&AEMEmployeeID="+pref.getEmpId()+"&CurrentPage=1&AID=0&ApproverStatus=1&YearVal="+year+"&MonthName="+month+"&WorkingStatus=1&SecurityCode="+pref.getSecurityCode()+"&DbOperation=4&AttIds="+attId;
+        String surl =AppData.newv2url+"get_GCLSelfAttendanceWoLeave/get?AEMConsultantID="+pref.getEmpConId()+"&AEMClientID="+pref.getEmpClintId()+"&AEMClientOfficeID=0&AEMEmployeeID="+pref.getEmpId()+"&CurrentPage=1&AID=0&ApproverStatus=1&YearVal="+year+"&MonthName="+month+"&WorkingStatus=1&SecurityCode="+pref.getSecurityCode()+"&DbOperation=4&AttIds="+attId;
         Log.d("accept",surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
@@ -721,9 +737,19 @@ public class AttenApprovalActivity extends AppCompatActivity {
                 Toast.makeText(AttenApprovalActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
 
                 Log.e("ert",error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(AttenApprovalActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
@@ -736,7 +762,8 @@ public class AttenApprovalActivity extends AppCompatActivity {
         }else {
             attId = item.toString().replace("[","").replace("]","").replaceAll("\\s+", "");
         }
-        String surl =AppData.url+"get_GCLSelfAttendanceWoLeave?AEMConsultantID="+pref.getEmpConId()+"&AEMClientID="+pref.getEmpClintId()+"&AEMClientOfficeID=0&AEMEmployeeID="+pref.getEmpId()+"&CurrentPage=1&AID=0&ApproverStatus=2&YearVal="+year+"&MonthName="+month+"&WorkingStatus=1&SecurityCode=0000&DbOperation=4&AttIds="+attId;
+        //String surl =AppData.url+"get_GCLSelfAttendanceWoLeave?AEMConsultantID="+pref.getEmpConId()+"&AEMClientID="+pref.getEmpClintId()+"&AEMClientOfficeID=0&AEMEmployeeID="+pref.getEmpId()+"&CurrentPage=1&AID=0&ApproverStatus=2&YearVal="+year+"&MonthName="+month+"&WorkingStatus=1&SecurityCode=0000&DbOperation=4&AttIds="+attId;
+        String surl =AppData.newv2url+"get_GCLSelfAttendanceWoLeave/get?AEMConsultantID="+pref.getEmpConId()+"&AEMClientID="+pref.getEmpClintId()+"&AEMClientOfficeID=0&AEMEmployeeID="+pref.getEmpId()+"&CurrentPage=1&AID=0&ApproverStatus=2&YearVal="+year+"&MonthName="+month+"&WorkingStatus=1&SecurityCode=0000&DbOperation=4&AttIds="+attId;
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
@@ -777,9 +804,19 @@ public class AttenApprovalActivity extends AppCompatActivity {
                 Toast.makeText(AttenApprovalActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
 
                 Log.e("ert",error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(AttenApprovalActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 

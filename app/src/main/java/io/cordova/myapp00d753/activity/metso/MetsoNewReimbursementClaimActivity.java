@@ -171,7 +171,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
     int y;
     String year, month;
     String aempid, securitycode;
-    private static final String SERVER_PATH = AppData.url;
+    //private static final String SERVER_PATH = AppData.url;
     private AttendanceService uploadService;
     ProgressDialog progressDialog;
     LinearLayout llSubmit;
@@ -188,7 +188,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
     private static final int STORAGE_PERMISSION_CODE = 123;
     private Uri filePath;
     Button btnSubmit;
-    public static final String UPLOAD_URL = AppData.url + "post_reimbursementClaimByComponentMETSO_V1";
+    //public static final String UPLOAD_URL = AppData.url + "post_reimbursementClaimByComponentMETSO_V1";
     int pdfflag;
     LinearLayout llCameraD, llCamera;
     AlertDialog alerDialog3;
@@ -374,12 +374,12 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
 
         // Change base URL to your upload server URL.
-        uploadService = (AttendanceService) new Retrofit.Builder()
+        /*uploadService = (AttendanceService) new Retrofit.Builder()
                 .baseUrl(SERVER_PATH)
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
-                .create(AttendanceService.class);
+                .create(AttendanceService.class);*/
 
         progressDialog = new ProgressDialog(this);
         progressDialog.setMessage("Uploading...");
@@ -700,25 +700,25 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                                         if (etDescription.getText().toString().length() > 0) {
                                             if (etAmount.getText().toString().length() > 0) {
                                                 if (flag == 1) {
-                                                    postoneimage();
+                                                    //postoneimage();
                                                     //TODO: new api
-                                                    //postOneImage();
+                                                    postOneImage();
                                                 } else if (flag == 2) {
-                                                    posttwoimage();
+                                                    //posttwoimage();
                                                     //TODO: new api
-                                                    //postTwoImage();
+                                                    postTwoImage();
                                                 } else if (flag == 3) {
-                                                    postthreeimage();
+                                                    //postthreeimage();
                                                     //TODO: new api
-                                                    //postThreeImage();
+                                                    postThreeImage();
                                                 } else if (flag == 4) {
-                                                    postfourimage();
+                                                    //postfourimage();
                                                     //TODO: new api
-                                                    //postFourImage();
+                                                    postFourImage();
                                                 } else if (flag == 5) {
-                                                    postfiveimage();
+                                                    //postfiveimage();
                                                     //TODO: new api
-                                                    //postFiveImage();
+                                                    postFiveImage();
                                                 }
                                             } else {
                                                 Toast.makeText(getApplicationContext(), "Please enter Claim Amount", Toast.LENGTH_LONG).show();
@@ -1195,7 +1195,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
     }
 
 
-    private void setHideItem() {
+    /*private void setHideItem() {
         String surl = AppData.url + "gcl_CommonDDL?ddltype=16&id1=" + pref.getEmpConId() + "&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d(TAG,"comp_url_1: "+surl);
         //final ProgressDialog progressBar = new ProgressDialog(this);
@@ -1246,7 +1246,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
     private void setComponentItem_NEW(JSONObject jsonObject) {
         AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
                 .addJSONObjectBody(jsonObject)
@@ -1387,13 +1387,13 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 });
     }
 
-    private void setComponenetItem() {
+    /*private void setComponenetItem() {
         String surl = AppData.url + "gcl_CommonDDL?ddltype=160&id1=" + pref.getEmpConId() + "&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d(TAG,"comp_url_2: "+surl);
         //final ProgressDialog progressBar = new ProgressDialog(this);
-       /* progressBar.setCancelable(true);//you can cancel it by pressing back button
+       *//* progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
-        progressBar.show();*/
+        progressBar.show();*//*
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
                     @Override
@@ -1461,7 +1461,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
     private void getCostCenterList(JSONObject jsonObject) {
         AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
@@ -1516,13 +1516,13 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 });
     }
 
-    private void getCostCenterList() {
+    /*private void getCostCenterList() {
         String surl = AppData.url + "gcl_CommonDDL?ddltype=CLCOSTC&id1=0&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d(TAG,"costCenterUrl: "+surl);
         //final ProgressDialog progressBar = new ProgressDialog(this);
-       /* progressBar.setCancelable(true);//you can cancel it by pressing back button
+       *//* progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
-        progressBar.show();*/
+        progressBar.show();*//*
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
                     @Override
@@ -1582,7 +1582,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
         }) {
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
     private void getWbsCode(JSONObject jsonObject) {
         AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
@@ -1636,13 +1636,13 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 });
     }
 
-    private void getWbsCode() {
+    /*private void getWbsCode() {
         String surl = AppData.url + "gcl_CommonDDL?ddltype=CLWBSM&id1=0&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d(TAG,"WbsCodeUrl: "+surl);
         //final ProgressDialog progressBar = new ProgressDialog(this);
-        /*progressBar.setCancelable(true);//you can cancel it by pressing back button
+        *//*progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
-        progressBar.show();*/
+        progressBar.show();*//*
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
                     @Override
@@ -1665,17 +1665,17 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                                     SpineerItemModel mainDocModule = new SpineerItemModel(value, comid);
                                     wbsCodeList.add(mainDocModule);
                                 }
-                               /*componentSpinnerAdapter = new ComponentSpinnerAdapter(MetsoNewReimbursementClaimActivity.this,costCenterComponentList);
+                               *//*componentSpinnerAdapter = new ComponentSpinnerAdapter(MetsoNewReimbursementClaimActivity.this,costCenterComponentList);
                                 spCostCenter.setAdapter(componentSpinnerAdapter);
                                 spCostCenter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                                     @Override
                                     public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
                                         SpineerItemModel clickedItem = (SpineerItemModel) adapterView.getItemAtPosition(i);
-                                      *//* if (!clickedItem.getItemName().equals("Please Select Cost Center")){
+                                      *//**//* if (!clickedItem.getItemName().equals("Please Select Cost Center")){
                                             txtSelectShift.setText(clickedItem.getColumn1());
                                             Shiftid = String.valueOf(clickedItem.getWorkingShiftID());
                                             txtErrorShift.setVisibility(View.GONE);
-                                        }*//*
+                                        }*//**//*
 
                                     }
 
@@ -1683,7 +1683,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                                     public void onNothingSelected(AdapterView<?> adapterView) {
 
                                     }
-                                });*/
+                                });*//*
                                 getSupervisorList();
                                 //getApproverList();
                             } else {
@@ -1705,10 +1705,10 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
         }) {
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
 
-    private void getApproverList() {
+    /*private void getApproverList() {
         AndroidNetworking.get(AppData.url + "Leave/Get_MetsoAttendanceData")
                 .addQueryParameter("Mode", "3")
                 .addQueryParameter("CompanyID", ClientID)
@@ -1752,7 +1752,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                         progressDialog.cancel();
                     }
                 });
-    }
+    }*/
 
     private void getSupervisorList(JSONObject jsonObject) {
         AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
@@ -1824,13 +1824,13 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 });
     }
 
-    private void getSupervisorList() {
+    /*private void getSupervisorList() {
         String surl = AppData.url + "gcl_CommonDDL?ddltype=CLSPM&id1=0&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d(TAG,"SupervisorUrl: "+surl);
         //final ProgressDialog progressBar = new ProgressDialog(this);
-        /*progressBar.setCancelable(true);//you can cancel it by pressing back button
+        *//*progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
-        progressBar.show();*/
+        progressBar.show();*//*
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
                     @Override
@@ -1889,7 +1889,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
         }) {
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
     private void getSiteMasterList(JSONObject jsonObject) {
         AndroidNetworking.post(AppData.GET_COMMON_DROP_DOWN_FILL)
@@ -1950,13 +1950,13 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 });
     }
 
-    private void getSiteMasterList() {
+    /*private void getSiteMasterList() {
         String surl = AppData.url + "gcl_CommonDDL?ddltype=CLSITEM&id1=0&id2=" + pref.getEmpClintId() + "&id3=0&SecurityCode=" + pref.getSecurityCode();
         Log.d(TAG,"SiteMasterUrl"+surl);
         //final ProgressDialog progressBar = new ProgressDialog(this);
-        /*progressBar.setCancelable(true);//you can cancel it by pressing back button
+        *//*progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
-        progressBar.show();*/
+        progressBar.show();*//*
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
                     @Override
@@ -2014,7 +2014,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
         }) {
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
-    }
+    }*/
 
 
     private void cameraIntent() {
@@ -3387,7 +3387,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
         //getting the actual path of the pdf
         //TODO: new api
-       /* AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_METSO)
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_METSO)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -3398,13 +3398,13 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("ConveyanceTypeId", componentId)
                 .addMultipartParameter("LocationTypeID", "0")
                 .addMultipartParameter("ReimbursementDate", "0")
-                .addMultipartParameter("CostCentreId", CostCentreId) // CostCentreId,WbsId,Siteid,SupervisorID
+                .addMultipartParameter("CostCentreId", CostCentreId)
                 .addMultipartParameter("WbsId", WbsId)
                 .addMultipartParameter("Siteid", Siteid)
                 .addMultipartParameter("SupervisorID", SupervisorID)
                 .addMultipartParameter("StartDate", startDate)
                 .addMultipartParameter("EndDate", endDate)
-                .addMultipartFile("SingleFile", pdfFile)
+                .addMultipartFile("file", pdfFile)
                 .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setPercentageThresholdForCancelling(60)
                 .setTag("uploadTest")
@@ -3420,7 +3420,6 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         progressDialog.dismiss();
-
                         try {
                             Log.e(TAG, "MULTIPART_FILE_METSO: "+response.toString(4));
                             JSONObject job1 = response;
@@ -3429,6 +3428,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                             if (Response_Code.equals("101")) {
                                 String Response_Data = job1.optString("Response_Data");
                                 successAlert(Response_Message);
+
                             } else {
                                 Toast.makeText(getApplicationContext(), Response_Message, Toast.LENGTH_LONG).show();
                             }
@@ -3436,7 +3436,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                             throw new RuntimeException(e);
                         }
 
-                        *//*JSONObject job1 = response;
+                        /*JSONObject job1 = response;
                         Log.e("response12", "@@@@@@" + job1);
                         String responseText = job1.optString("responseText");
                         boolean responseStatus = job1.optBoolean("responseStatus");
@@ -3449,7 +3449,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
                             Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
 
-                        }*//*
+                        }*/
 
 
                         // boolean _status = job1.getBoolean("status");
@@ -3464,9 +3464,9 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                         Log.e("errt", error.getErrorBody());
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });*/
+                });
 
-        AndroidNetworking.upload(UPLOAD_URL)
+        /*AndroidNetworking.upload(UPLOAD_URL)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -3528,14 +3528,14 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });
+                });*/
     }
 
     public void uploadMultipartwithfile() {
         //getting name for the pdf
         //getting the actual path of the pdf
         //TODO: new api
-        /*AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_METSO)
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_METSO)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -3552,7 +3552,9 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("SupervisorID", SupervisorID)
                 .addMultipartParameter("StartDate", startDate)
                 .addMultipartParameter("EndDate", endDate)
-                .addMultipartFile("SingleFile", pdfFile)
+                .addMultipartFile("file", pdfFile)
+                .addMultipartFile("file1", compressedImageFile)
+                //.addMultipartFile("SingleFile", pdfFile)
                 .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setPercentageThresholdForCancelling(60)
                 .setTag("uploadTest")
@@ -3576,8 +3578,8 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                             String Response_Message = job1.optString("Response_Message");
                             if (Response_Code.equals("101")) {
                                 String Response_Data = job1.optString("Response_Data");
-                                //successAlert(Response_Message);
-                                postOneImage();
+                                successAlert(Response_Message);
+                                //postOneImage();
                             } else {
                                 Toast.makeText(getApplicationContext(), Response_Message, Toast.LENGTH_LONG).show();
                             }
@@ -3585,32 +3587,18 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                             e.printStackTrace();
                             Toast.makeText(MetsoNewReimbursementClaimActivity.this, "Something went to wrong", Toast.LENGTH_SHORT).show();
                         }
-
-
-                       *//* JSONObject job1 = response;
-                        Log.e("response12", "@@@@@@" + job1);
-                        String responseText = job1.optString("responseText");
-                        boolean responseStatus = job1.optBoolean("responseStatus");
-
-                        if (responseStatus) {
-                            postoneimage();
-                        } else {
-                            Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
-                        }*//*
-
-
-                        // boolean _status = job1.getBoolean("status");
                     }
 
                     @Override
                     public void onError(ANError error) {
                         // handle error
+                        progressDialog.dismiss();
                         Log.e("errt", String.valueOf(error));
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });*/
+                });
 
-        AndroidNetworking.upload(UPLOAD_URL)
+        /*AndroidNetworking.upload(UPLOAD_URL)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -3667,7 +3655,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                         Log.e("errt", String.valueOf(error));
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });
+                });*/
     }
 
     public void uploadMultipartwithTwofile() {
@@ -3675,7 +3663,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
         //getting the actual path of the pdf
         //TODO: new api
-        /*AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_METSO)
+        AndroidNetworking.upload(AppData.SAVE_REIMBURSEMENT_CLAIM_METSO)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -3692,7 +3680,10 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("SupervisorID", SupervisorID)
                 .addMultipartParameter("StartDate", startDate)
                 .addMultipartParameter("EndDate", endDate)
-                .addMultipartFile("SingleFile", pdfFile)
+                .addMultipartFile("file", pdfFile)
+                .addMultipartFile("file1", compressedImageFile)
+                .addMultipartFile("file2", compressedImageFile1)
+                //.addMultipartFile("SingleFile", pdfFile)
                 .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setPercentageThresholdForCancelling(60)
                 .setTag("uploadTest")
@@ -3708,15 +3699,19 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         progressDialog.dismiss();
-                        JSONObject job1 = response;
-                        Log.e("response12", "@@@@@@" + job1);
-                        String responseText = job1.optString("responseText");
-                        boolean responseStatus = job1.optBoolean("responseStatus");
-                        if (responseStatus) {
-                            //postoneimage();
-                            postOneImage();
-                        } else {
-                            Toast.makeText(getApplicationContext(), responseText, Toast.LENGTH_LONG).show();
+                        try {
+                            Log.e(TAG, "MULTIPART_TWO_FILE_METSO: "+response.toString(4));
+                            JSONObject job1 = response;
+                            String Response_Code = job1.optString("Response_Code");
+                            String Response_Message = job1.optString("Response_Message");
+                            if (Response_Code.equals("101")) {
+                                String Response_Data = job1.optString("Response_Data");
+                                successAlert(Response_Message);
+                            } else {
+                                Toast.makeText(MetsoNewReimbursementClaimActivity.this, Response_Message, Toast.LENGTH_LONG).show();
+                            }
+                        } catch (JSONException e) {
+                            e.printStackTrace();
                         }
                         // boolean _status = job1.getBoolean("status");
                     }
@@ -3724,13 +3719,14 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onError(ANError error) {
                         // handle error
+                        progressDialog.dismiss();
                         Log.e("errt", String.valueOf(error));
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });*/
+                });
 
 
-        AndroidNetworking.upload(UPLOAD_URL)
+        /*AndroidNetworking.upload(UPLOAD_URL)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("AEMComponentID", componentId)
                 .addMultipartParameter("Description", description)
@@ -3781,7 +3777,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                         Log.e("errt", String.valueOf(error));
                         Toast.makeText(getApplicationContext(), "Something went wrong,Please try again", Toast.LENGTH_LONG).show();
                     }
-                });
+                });*/
     }
 
 
@@ -3881,20 +3877,20 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
             uploadMultipart();
         } else*/ if (pdfflag == 1 && galleryFlag == 1) {
             Log.e(TAG, "attachFileAPI: uploadMultipartwithfile");
-            //uploadMultipartwithfile();
-            upload_pdf_and_one_image();
+            uploadMultipartwithfile();
+            //upload_pdf_and_one_image();
         } else if (pdfflag == 1 && galleryFlag == 2) {
             Log.e(TAG, "attachFileAPI: uploadMultipartwithTwofile");
-            //uploadMultipartwithTwofile();
-            upload_pdf_and_two_image();
+            uploadMultipartwithTwofile();
+            //upload_pdf_and_two_image();
         } else if(pdfflag == 1){
             Log.e(TAG, "attachFileAPI: uploadMultipart");
             uploadMultipart();
         }else if (galleryFlag == 1) {
             Log.e(TAG, "attachFileAPI: postoneimage");
-            postoneimage();
+            //postoneimage();
             //TODO: new api
-            //postOneImage();
+            postOneImage();
         } else if (galleryFlag == 2) {
             Log.e(TAG, "attachFileAPI: posttwoimage");
             posttwoimage();
@@ -4240,7 +4236,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "METSO_POST_ONE_IMAGE: "+response.toString(4));
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
@@ -4256,7 +4252,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "MOTSO_POST_ONE_IMAGE: "+anError.getErrorBody());
                     }
                 });
@@ -4282,7 +4278,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                 .addMultipartParameter("StartDate", startDate)
                 .addMultipartParameter("EndDate", endDate)
                 .addMultipartFile("file",compressedImageFile)
-                .addMultipartFile("fil1",compressedImageFile1)
+                .addMultipartFile("file1",compressedImageFile1)
                 .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
@@ -4291,7 +4287,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "METSO_POST_TWO_IMAGES: "+response.toString(4));
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
@@ -4307,7 +4303,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "METSO_POST_TWO_IMAGES_error: "+anError.getErrorBody());
                     }
                 });
@@ -4343,7 +4339,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "METSO_POST_THREE_IMAGE: "+response.toString(4));
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
@@ -4359,7 +4355,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "METSO_POST_THREE_IMAGE_error: "+anError.getErrorBody());
                     }
                 });
@@ -4396,7 +4392,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "METSO_POST_FOUR_IMAGES: "+response.toString(4));
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
@@ -4412,7 +4408,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "METSO_POST_FOUR_IMAGES_error: "+anError.getErrorBody());
                     }
                 });
@@ -4450,7 +4446,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(JSONObject response) {
                         try {
-                            progressDialog.show();
+                            progressDialog.dismiss();
                             Log.e(TAG, "METSO_POST_FOUR_IMAGES: "+response.toString(4));
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
@@ -4466,7 +4462,7 @@ public class MetsoNewReimbursementClaimActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(ANError anError) {
-                        progressDialog.show();
+                        progressDialog.dismiss();
                         Log.e(TAG, "METSO_POST_FOUR_IMAGES_error: "+anError.getErrorBody());
                     }
                 });

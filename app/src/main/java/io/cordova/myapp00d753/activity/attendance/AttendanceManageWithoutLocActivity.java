@@ -55,6 +55,7 @@ import java.util.Date;
 import io.cordova.myapp00d753.R;
 import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
 import io.cordova.myapp00d753.activity.FaceRecognitation;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.module.AttendanceManageModule;
 import io.cordova.myapp00d753.module.AttendanceService;
@@ -375,13 +376,15 @@ public class AttendanceManageWithoutLocActivity extends AppCompatActivity  {
     private void attendance() {
         btnSubmit.setVisibility(View.GONE);
         llL.setVisibility(View.VISIBLE);
-        AndroidNetworking.upload(AppData.url + "post_attedance")
+        //AndroidNetworking.upload(AppData.url + "post_attedance")
+        AndroidNetworking.upload(AppData.newv2url + "post_attedance/PostFormData")
                 .addMultipartFile("File", compressedImageFile)
                 .addMultipartParameter("AEMEmployeeID", pref.getEmpId())
                 .addMultipartParameter("Address", "")
                 .addMultipartParameter("Longitude", "")
                 .addMultipartParameter("Latitude", "")
                 .addMultipartParameter("SecurityCode", pref.getSecurityCode())
+                .addHeaders("Authorization", "Bearer "+pref.getAccessToken())
                 .setTag("uploadTest")
                 .setPriority(Priority.HIGH)
                 .build()
@@ -417,8 +420,14 @@ public class AttendanceManageWithoutLocActivity extends AppCompatActivity  {
                         // handle error
                         btnSubmit.setVisibility(View.VISIBLE);
                         llL.setVisibility(View.GONE);
-                        Toast.makeText(AttendanceManageWithoutLocActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
-
+                        if (error.getErrorCode()==401){
+                            Toast.makeText(AttendanceManageWithoutLocActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(AttendanceManageWithoutLocActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            Toast.makeText(AttendanceManageWithoutLocActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
@@ -461,6 +470,8 @@ public class AttendanceManageWithoutLocActivity extends AppCompatActivity  {
 
 
         });
+
+
     }
 
 
