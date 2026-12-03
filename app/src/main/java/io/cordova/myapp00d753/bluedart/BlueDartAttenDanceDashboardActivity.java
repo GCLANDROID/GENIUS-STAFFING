@@ -28,6 +28,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -399,7 +400,8 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
         pd.setMessage("Loading...");
         pd.show();
         pd.setCancelable(false);
-        String surl = AppData.url + "gcl_Attendancecalender/Get?AemEmployeeid=" + pref.getEmpId() + "&AemClientid=" + pref.getEmpClintId() + "&Monthid=" + month + "&yearid=" + year + "&SecurityCode=" + pref.getSecurityCode();
+        //String surl = AppData.url + "gcl_Attendancecalender/Get?AemEmployeeid=" + pref.getEmpId() + "&AemClientid=" + pref.getEmpClintId() + "&Monthid=" + month + "&yearid=" + year + "&SecurityCode=" + pref.getSecurityCode();
+        String surl = AppData.newv2url + "gcl_Attendancecalender/Get?AemEmployeeid=" + pref.getEmpId() + "&AemClientid=" + pref.getEmpClintId() + "&Monthid=" + month + "&yearid=" + year + "&SecurityCode=" + pref.getSecurityCode();
         Log.d("input", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -503,9 +505,20 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
 
                 // Toast.makeText(AttendanceReportActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(BlueDartAttenDanceDashboardActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
@@ -527,7 +540,8 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
         pd.setMessage("Loading...");
         pd.show();
         pd.setCancelable(false);
-        String surl = AppData.url + "gcl_Attendancecalender/Get?AemEmployeeid=" + pref.getEmpId() + "&AemClientid=" + pref.getEmpClintId() + "&Monthid=" + month + "&yearid=" + year + "&SecurityCode=" + pref.getSecurityCode();
+        //String surl = AppData.url + "gcl_Attendancecalender/Get?AemEmployeeid=" + pref.getEmpId() + "&AemClientid=" + pref.getEmpClintId() + "&Monthid=" + month + "&yearid=" + year + "&SecurityCode=" + pref.getSecurityCode();
+        String surl = AppData.newv2url + "gcl_Attendancecalender/Get?AemEmployeeid=" + pref.getEmpId() + "&AemClientid=" + pref.getEmpClintId() + "&Monthid=" + month + "&yearid=" + year + "&SecurityCode=" + pref.getSecurityCode();
         Log.d("input", surl);
         StringRequest stringRequest = new StringRequest(Request.Method.GET, surl,
                 new Response.Listener<String>() {
@@ -624,9 +638,20 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
 
                 // Toast.makeText(AttendanceReportActivity.this, "volly 2"+error.toString(), Toast.LENGTH_LONG).show();
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(BlueDartAttenDanceDashboardActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
@@ -702,7 +727,7 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
             intent.putExtra("intt", "2");
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-        }else if (view == llODOMeter) {
+            }else if (view == llODOMeter) {
 
             Intent intent = new Intent(BlueDartAttenDanceDashboardActivity.this, ODOMeterReadingReportActivity.class);
             intent.putExtra("intt", "2");
@@ -718,7 +743,8 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
     }
 
     private void weeklyfunction() {
-        String surl = AppData.url + "get_GCLSelfAttendanceWoLeave?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=1&AID=0&ApproverStatus=4&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode=" + pref.getSecurityCode() + "&DbOperation=6&AttIds=0";
+        //String surl = AppData.url + "get_GCLSelfAttendanceWoLeave?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=1&AID=0&ApproverStatus=4&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode=" + pref.getSecurityCode() + "&DbOperation=6&AttIds=0";
+        String surl = AppData.newv2url + "get_GCLSelfAttendanceWoLeave/get?AEMConsultantID=" + pref.getEmpConId() + "&AEMClientID=" + pref.getEmpClintId() + "&AEMClientOfficeID=" + pref.getEmpClintOffId() + "&AEMEmployeeID=" + pref.getEmpId() + "&CurrentPage=1&AID=0&ApproverStatus=4&YearVal=" + year + "&MonthName=" + month + "&WorkingStatus=1&SecurityCode=" + pref.getSecurityCode() + "&DbOperation=6&AttIds=0";
         final ProgressDialog progressBar = new ProgressDialog(this);
         progressBar.setCancelable(true);//you can cancel it by pressing back button
         progressBar.setMessage("Loading...");
@@ -758,9 +784,20 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
                 Toast.makeText(BlueDartAttenDanceDashboardActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
 
                 Log.e("ert", error.toString());
+                int statusCode = error.networkResponse.statusCode;
+                if (statusCode == 401){
+                    Intent intent = new Intent(BlueDartAttenDanceDashboardActivity.this, NewLoginTwoActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                }
             }
         }) {
-
+            @Override
+            public Map<String, String> getHeaders() throws AuthFailureError {
+                Map<String, String> params = new HashMap<String, String>();
+                params.put("Authorization", "Bearer "+pref.getAccessToken());
+                return params;
+            }
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
@@ -895,7 +932,7 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
         getAttendanceList(y, m);
     }
 
-    private void getShift() {
+    /*private void getShift() {
         String surl = AppData.url + "post_attedanceRoster/Get_Shift?CompanyID=AEMCLI1410000807&EmployeeID=" + pref.getEmpId() + "&AttendanceDate=" + currentDate + "&SecurityCode=" + pref.getSecurityCode();
         Log.d("attencinput", surl);
         final ProgressDialog progressBar = new ProgressDialog(this);
@@ -954,7 +991,7 @@ public class BlueDartAttenDanceDashboardActivity extends AppCompatActivity imple
         };
         AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
-    }
+    }*/
 
     @Override
     public Map<Integer, Object>[] onNavigationButtonClicked(int whichButton, Calendar newMonth) {
