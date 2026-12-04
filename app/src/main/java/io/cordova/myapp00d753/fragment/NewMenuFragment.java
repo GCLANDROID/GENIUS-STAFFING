@@ -71,6 +71,7 @@ import io.cordova.myapp00d753.activity.IncomeTaxDashboardActivity;
 import io.cordova.myapp00d753.activity.LeaveApplicationActivity;
 import io.cordova.myapp00d753.activity.LoginActivity;
 import io.cordova.myapp00d753.activity.NewClaimActivity;
+import io.cordova.myapp00d753.activity.NewLoginTwoActivity;
 import io.cordova.myapp00d753.activity.OthersPayoutActivity;
 import io.cordova.myapp00d753.activity.PFDashBoardActivity;
 import io.cordova.myapp00d753.activity.PFManualActivity;
@@ -389,6 +390,7 @@ public class NewMenuFragment extends Fragment {
                 //  Toast.makeText(LoginActivity.this, "volly 2" + error.toString(), Toast.LENGTH_LONG).show();
                 showAlert();
                 Log.e("ert", error.toString());
+
             }
         }) {
             @Override
@@ -464,6 +466,12 @@ public class NewMenuFragment extends Fragment {
                     public void onError(ANError anError) {
                         pd.dismiss();
                         Log.e(TAG, "SUB_MENU_error: "+anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
@@ -1239,6 +1247,12 @@ public class NewMenuFragment extends Fragment {
                     public void onError(ANError anError) {
                         pd.dismiss();
                         Log.e(TAG, "NEED_TO_ACT_error: "+anError.getErrorBody());
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(getActivity(), "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(getActivity(), NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        }
                     }
                 });
     }
