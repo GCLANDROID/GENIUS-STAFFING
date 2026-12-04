@@ -1,5 +1,6 @@
 package io.cordova.myapp00d753.adapter;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -35,13 +36,14 @@ public class NotiAdapter extends RecyclerView.Adapter<NotiAdapter.MyViewModel> {
     }
 
     @Override
-    public void onBindViewHolder(@NonNull MyViewModel holder, int position) {
+    public void onBindViewHolder(@NonNull MyViewModel holder, @SuppressLint("RecyclerView") int position) {
         holder.tvNotifcation.setText("* " + contentList.get(position).Content);
         if (!contentList.get(position).getC_Url().isEmpty()) {
             String reasonText =
-                    "<a href='"+ contentList.get(position).getC_Url() +"'>" +
-                            "<font color='#FF0000'><b>" + contentList.get(position).Content + "</b></font>" +
-                            "</a>" +"<font color='#FF0000'><b> - View Document</b></font>";
+                    "<font color='#084c61'>"
+                            + contentList.get(position).Content
+                            + "</font>"
+                            + "<font color='#FF0000'><b> - View Document</b></font>";
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 holder.tvNotifcation.setText(Html.fromHtml(reasonText, Html.FROM_HTML_MODE_LEGACY));
