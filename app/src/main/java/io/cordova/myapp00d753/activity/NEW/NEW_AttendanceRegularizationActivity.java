@@ -402,19 +402,100 @@ public class NEW_AttendanceRegularizationActivity extends AppCompatActivity impl
             obj.put("todate",endDate);
             obj.put("SecurityCode", pref.getSecurityCode());
             Log.e(TAG, "BACKLOG_SAVE_INPUT: "+obj);
-            regularizationSave_New_ApiCall(obj);
-            /*if (pref.getEmpClintId().equals(io.cordova.myapp00d753.utility.ClientID.SKF_CLIENT_ID)
-                    || pref.getEmpClintId().equals(io.cordova.myapp00d753.utility.ClientID.SKF_ITS)
-                    || pref.getEmpClintId().equals(io.cordova.myapp00d753.utility.ClientID.SKF_MSP)
-                    || pref.getEmpClintId().equals(io.cordova.myapp00d753.utility.ClientID.SKF_ENGINEERING_LUB)
-                    || pref.getEmpClintId().equals(io.cordova.myapp00d753.utility.ClientID.SKF_INDUSTRIAL)){
-                regularizationSaveApiCall(obj);
-            } else {
-                regularizationSave_New_ApiCall(obj);
-            }*/
+            //regularizationSave_New_ApiCall(obj);
+            regularizationSave_Mail_Send_ApiCall(obj);
         } catch (JSONException e) {
             e.printStackTrace();
         }
+    }
+
+    private void regularizationSave_Mail_Send_ApiCall(JSONObject jsonObject) {
+        AndroidNetworking.post(AppData.LAMS_Attendance_Regularization_Mail_Send)
+                .addJSONObjectBody(jsonObject)
+                .addHeaders("Authorization", "Bearer " + pref.getAccessToken())
+                .setTag("uploadTest")
+                .setPriority(Priority.HIGH)
+                .build()
+                .getAsJSONObject(new JSONObjectRequestListener() {
+                    @Override
+                    public void onResponse(JSONObject response) {
+                        try {
+                            Log.e(TAG, "NEW_BACKLOG_SAVE: "+response.toString(4));
+                            progressDialog.dismiss();
+                            JSONObject job1 = response;
+                            String Response_Code = job1.optString("Response_Code");
+                            String Response_Message = job1.optString("Response_Message");
+                            if (Response_Code.equals("101")) {
+                                //String Response_Data = job1.optString("Response_Data");
+                                //successAlert();
+                                JSONObject json_Response_Data = job1.optJSONObject("Response_Data");
+                                String Table = json_Response_Data.optString("Table");
+                                JSONArray TableArray = new JSONArray(Table);
+                                Log.e(TAG, "TableArray: "+TableArray);
+                                String Table1 = json_Response_Data.optString("Table1");
+                                JSONArray Table1Array = new JSONArray(Table1);
+                                Log.e(TAG, "TableArray: "+Table1Array);
+                                JSONObject FinalStatusObj = Table1Array.optJSONObject(0);
+                                Log.e(TAG, "FinalStatusObj: "+FinalStatusObj);
+                                if (FinalStatusObj.getInt("FinalStatus") == 1){
+                                    //TODO: Success
+                                    int FinalStatus = FinalStatusObj.getInt("FinalStatus");
+                                    int AlreadyRequestCount = FinalStatusObj.getInt("AlreadyRequestCount");
+                                    int ExceedRequestLimit = FinalStatusObj.getInt("ExceedRequestLimit");
+                                    txtRegularisationCount.setText(String.valueOf(AlreadyRequestCount));
+                                    Log.e(TAG, "FinalStatus: "+FinalStatus);
+                                    Log.e(TAG, "AlreadyRequestCount: "+AlreadyRequestCount);
+                                    Log.e(TAG, "ExceedRequestLimit: "+ExceedRequestLimit);
+                                    //successAlert();
+                                    ShowDialog.showSuccessDialog(NEW_AttendanceRegularizationActivity.this, "Your backlog attendance was saved successfully", new ShowDialog.ResultListener() {
+                                        @Override
+                                        public void onSuccess() {
+                                            if (imgLike.getVisibility() == View.VISIBLE) {
+                                                imgLike.setVisibility(View.GONE);
+                                            }
+                                            btnShow.performClick();
+                                        }
+                                    });
+                                } else {
+                                    blockLogList.clear();
+                                    btnSubmit.setVisibility(View.VISIBLE);
+                                    //TODO: Failure
+                                    for (int i = 0; i < TableArray.length(); i++) {
+                                        Log.e(TAG, "Table: called");
+                                        JSONObject obj = TableArray.getJSONObject(i);
+                                        String AttDate = obj.optString("Dates");
+                                        String InTime = obj.optString("Intime");
+                                        String OutTime = obj.optString("Outtime");
+                                        String Daytype = obj.optString("DayType");
+                                        String Remarks = obj.optString("Remarks");
+                                        String RemarksCode = String.valueOf(obj.optInt("RemarksCode"));
+                                        String SLNo = String.valueOf(obj.optInt("SLNo"));
+
+
+                                        NEW_BackLogAttendanceModel blockModule = new NEW_BackLogAttendanceModel(AttDate, InTime, OutTime);
+                                        blockModule.setDayType(Daytype);
+                                        blockModule.setRemarks(Remarks);
+                                        blockModule.setRemarksCode(RemarksCode);
+                                        blockModule.setSLNo(SLNo);
+                                        blockLogList.add(blockModule);
+                                    }
+                                    skfBacklogAdapter.notifyDataSetChanged();
+                                }
+                            } else {
+                                showErrorDialog(Response_Message);
+                                //Toast.makeText(SKF_AttendanceRegularizationActivity.this,Response_Message,Toast.LENGTH_LONG).show();
+                            }
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onError(ANError anError) {
+                        progressDialog.dismiss();
+                        Log.e(TAG, "NEW_BACKLOG_SAVE_error: "+anError.getErrorBody());
+                    }
+                });
     }
 
     private void regularizationSave_New_ApiCall(JSONObject jsonObject) {
