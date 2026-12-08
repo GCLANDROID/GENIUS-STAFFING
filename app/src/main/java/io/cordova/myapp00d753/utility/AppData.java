@@ -129,4 +129,5 @@ public class AppData {
     public static String Metso_Attendance_Data = newv2url+"Leave/Get_MetsoAttendanceData";
     public static String AadhaarValidationChecking = newv2url+"KYC/AadharValidationChecking";
     public static String Reimbursement_Save_FMS = newv2url+"post_reimbursementClaimFMS_SEC/PostFormData";
+    public static String LAMS_Attendance_Regularization_Mail_Send = newv2url+"AttendanceRepositoryMailNew/LAMS_SaveAttendanceRegularization";
 }
