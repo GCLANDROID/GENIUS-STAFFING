@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 
 import io.cordova.myapp00d753.R;
+import io.cordova.myapp00d753.activity.attendance.AttendanceManageActivity;
 import io.cordova.myapp00d753.activity.metso.adapter.ComponentSpinnerAdapter;
 import io.cordova.myapp00d753.adapter.OthersPayableAdapter;
 import io.cordova.myapp00d753.adapter.SalaryAdapter;
@@ -134,8 +135,8 @@ public class OthersPayoutActivity extends AppCompatActivity {
         btnView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                getOthersPayoutItem();
-                /*//TODO: new api
+                //getOthersPayoutItem();
+                //TODO: new api
                 JSONObject obj=new JSONObject();
                 try {
                     obj.put("AEMEmployeeID", pref.getEmpId());
@@ -144,7 +145,7 @@ public class OthersPayoutActivity extends AppCompatActivity {
                     getOthersPayoutItem(obj);
                 } catch (JSONException e) {
                     e.printStackTrace();
-                }*/
+                }
             }
         });
     }
@@ -169,6 +170,7 @@ public class OthersPayoutActivity extends AppCompatActivity {
                         try {
                             progressDialog.dismiss();
                             Log.e(TAG, "DISBURSED_PAYOUT_LIST: "+response.toString(4));
+                            itemList.clear();
                             JSONObject job1 = response;
                             String Response_Code = job1.optString("Response_Code");
                             if (Response_Code.equals("101")) {
@@ -177,7 +179,7 @@ public class OthersPayoutActivity extends AppCompatActivity {
                                 for (int i = 0; i < jsonArray.length(); i++) {
                                     JSONObject obj = jsonArray.getJSONObject(i);
                                     String BillType = obj.optString("BillType");
-                                    String Amount = obj.optString("Amount");
+                                    String Amount = obj.optString("Disbursed_Amount");
                                     String SalMonth = obj.optString("SalMonth");
                                     String SalYear = obj.optString("SalYear");
                                     OthersPayableModel othersPayableModel=new OthersPayableModel();
@@ -212,8 +214,16 @@ public class OthersPayoutActivity extends AppCompatActivity {
                     public void onError(ANError anError) {
                         progressDialog.dismiss();
                         Log.e(TAG, "DISBURSED_PAYOUT_LIST_error: "+anError.getErrorBody());
-                        lnMain.setVisibility(View.GONE);
-                        lnNoData.setVisibility(View.VISIBLE);
+                        if (anError.getErrorCode()==401){
+                            Toast.makeText(OthersPayoutActivity.this, "Session expired, please login", Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(OthersPayoutActivity.this, NewLoginTwoActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } else {
+                            lnMain.setVisibility(View.GONE);
+                            lnNoData.setVisibility(View.VISIBLE);
+                            Toast.makeText(OthersPayoutActivity.this, "Something went wrong", Toast.LENGTH_LONG).show();
+                        }
                     }
                 });
     }
