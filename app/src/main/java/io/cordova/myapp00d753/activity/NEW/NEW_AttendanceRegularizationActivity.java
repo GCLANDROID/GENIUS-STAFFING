@@ -49,6 +49,7 @@ import io.cordova.myapp00d753.activity.EmployeeDashBoardActivity;
 import io.cordova.myapp00d753.activity.NEW.adapter.NEW_BacklogAdapter;
 import io.cordova.myapp00d753.activity.NEW.model.LocationModel;
 import io.cordova.myapp00d753.activity.NEW.model.NEW_BackLogAttendanceModel;
+import io.cordova.myapp00d753.activity.NewUserDashboardActivity;
 import io.cordova.myapp00d753.activity.SKF.adapter.SKF_BacklogAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.LocationSpinnerAdapter;
 import io.cordova.myapp00d753.activity.metso.adapter.ShiftSpinnerAdapter;
@@ -261,7 +262,7 @@ public class NEW_AttendanceRegularizationActivity extends AppCompatActivity impl
                 selectAllOperation();
                 break;
             case R.id.imgHome:
-                Intent intent = new Intent(NEW_AttendanceRegularizationActivity.this, EmployeeDashBoardActivity.class);
+                Intent intent = new Intent(NEW_AttendanceRegularizationActivity.this, NewUserDashboardActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
                 break;
