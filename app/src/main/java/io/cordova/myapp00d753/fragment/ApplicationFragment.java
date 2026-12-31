@@ -95,6 +95,7 @@ import io.cordova.myapp00d753.module.DayBreakUpModel;
 import io.cordova.myapp00d753.module.LeaveBalanceDetailsModel;
 import io.cordova.myapp00d753.module.PrevieModel;
 import io.cordova.myapp00d753.module.SpinnerModel;
+import io.cordova.myapp00d753.utility.AppController;
 import io.cordova.myapp00d753.utility.AppData;
 import io.cordova.myapp00d753.utility.ClientID;
 import io.cordova.myapp00d753.utility.Pref;
@@ -1042,13 +1043,7 @@ public class ApplicationFragment extends Fragment {
         }) {
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(getContext());
-        requestQueue.add(stringRequest);
-
-        stringRequest.setRetryPolicy(new DefaultRetryPolicy(
-                10000000,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
 
 
     }
@@ -1228,12 +1223,7 @@ public class ApplicationFragment extends Fragment {
                 return params;
             }
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(getContext());
-        requestQueue.add(stringRequest);
-        stringRequest.setRetryPolicy(new DefaultRetryPolicy(
-                100000,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        AppController.getInstance().addToRequestQueue(stringRequest, "string_req");
     }
 
 
